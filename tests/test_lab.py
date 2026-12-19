@@ -175,7 +175,8 @@ def test_tls_service_with_self_signed_certificate(tmp_path):
         ws = _workspace(tmp_path, [port])
         ws.scan(["127.0.0.1"], ports=str(port), timeout=3)
         svc = ws.hosts()[0].services[f"{port}/tcp"]
-        assert svc.tunnel == "ssl" and svc.http["tls"]["verified"] is False
+        assert svc.tunnel == "ssl", f"not detected as TLS: banner={svc.banner[:60]!r} name={svc.name!r}"
+        assert svc.http["tls"]["verified"] is False
         keys = {f["issue_key"] for f in ws.analyze()["findings"]}
         assert {"tls-untrusted-certificate", "http-missing-security-headers"} <= keys
     finally:

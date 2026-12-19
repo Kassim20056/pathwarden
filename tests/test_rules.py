@@ -82,3 +82,13 @@ def _host_with(svc):
     h = Host(ip="192.0.2.1")
     h.add_service(svc)
     return h
+
+
+def test_tls_alert_banner_triggers_tls_retry():
+    from pathwarden.recon import _looks_like_tls
+
+    assert _looks_like_tls("\x15\x03\x03\x00\x02\x02\x46")
+    assert _looks_like_tls("HTTP/1.1 400 Bad Request ... The plain HTTP request was sent to HTTPS port")
+    assert _looks_like_tls("\x00\x01\x02\x03\x04\x05garbage")
+    assert not _looks_like_tls("SSH-2.0-OpenSSH_9.6p1")
+    assert not _looks_like_tls("220 (vsFTPd 2.3.4)")

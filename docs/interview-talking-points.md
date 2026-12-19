@@ -66,5 +66,5 @@ raising likelihood.
 ## Numbers to remember
 
 - About 3,400 lines of Python, standard library only, Python 3.11+.
-- 91 tests, including live loopback scans and tamper tests.
+- 92 tests, including live loopback scans and tamper tests.
 - Demo: 5 in-scope hosts, 13 services, 22 findings, 2 out-of-scope hosts discarded, 2 fixes cut every path.

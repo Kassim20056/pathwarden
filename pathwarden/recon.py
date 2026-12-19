@@ -76,6 +76,15 @@ class _RateLimiter:
             self._next = max(self._next, now) + self.interval
 
 
+def _looks_like_tls(banner: str) -> bool:
+    """A TLS alert record, or a web server complaining about plain HTTP on its TLS port."""
+    if banner[:2] in ("\x15\x03", "\x16\x03") or "sent to HTTPS port" in banner or "speaking plain HTTP" in banner:
+        return True
+    head = banner[:64]
+    binary = sum(1 for ch in head if not (ch.isprintable() or ch in "\r\n\t"))
+    return bool(head) and binary / len(head) > 0.3  # unidentified binary reply: try a TLS hello once
+
+
 def identify_banner(svc: Service, raw: bytes) -> None:
     svc.banner = raw[:MAX_BANNER].decode("latin-1").strip()
     if raw.startswith(b"HTTP/"):
@@ -260,7 +269,7 @@ async def _scan_target(ip, ports, guard, limiter, sem, timeout, host_header, htt
             return await _grab(ip, svc.port, timeout, True, True, host_header)
 
     quiet = [s for s in host.services.values()
-             if not s.banner and s.tunnel != "ssl" and s.port not in NO_PROBE_PORTS
+             if (not s.banner or _looks_like_tls(s.banner)) and s.tunnel != "ssl" and s.port not in NO_PROBE_PORTS
              and "service-detection" in guard.scope.activities]
     for svc, tls_svc in zip(quiet, await asyncio.gather(*(retry_tls(s) for s in quiet)), strict=True):
         if tls_svc is not None and tls_svc.banner:

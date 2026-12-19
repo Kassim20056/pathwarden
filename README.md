@@ -9,7 +9,7 @@ into attack paths towards the client's crown-jewel systems, works out which few 
 path, and writes a report in which every claim cites hashed evidence and a tamper-evident audit log.
 
 Built by Kassim Galeb Mahamound, BSc Computer Science (Digital Forensics), Asia Pacific University.
-Python 3.11+, standard library only, 91 tests, runs offline.
+Python 3.11+, standard library only, 92 tests, runs offline.
 
 ```text
 $ python -m pathwarden demo demo-out
@@ -121,7 +121,7 @@ first thing the client reads.
 git clone https://github.com/Kassim20056/pathwarden.git
 cd pathwarden
 python -m pathwarden demo demo-out                    # full pipeline on the synthetic lab
-pip install pytest && pytest -q                       # 91 tests, including live loopback scans
+pip install pytest && pytest -q                       # 92 tests, including live loopback scans
 ```
 
 A real engagement:
@@ -176,7 +176,7 @@ can_reach = ["internal"]
 
 ## Testing
 
-91 tests in `tests/`:
+92 tests in `tests/`:
 
 - **Unit:** CVSS scores checked against the FIRST calculator, scope parsing and signature tampering,
   guard decisions (pinning, rebinding, window, ports, activities), audit-chain tamper cases, importers
@@ -245,7 +245,7 @@ samples/             synthetic lab: signed scope, Nmap, Nessus and Nuclei files,
 docs/                sample report (MD and HTML), findings JSON, ATT&CK layer, Graphviz graph,
                      architecture notes and interview talking points
 scripts/lab-scan.sh  live end-to-end run against a local service you own
-tests/               91 tests
+tests/               92 tests
 ```
 
 ## License
