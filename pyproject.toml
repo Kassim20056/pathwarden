@@ -1,0 +1,31 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "pathwarden"
+version = "0.1.0"
+description = "Scope-enforced engagement toolkit for authorised penetration testers: signed scope, correlated findings, attack paths, fix-first plans and evidence-backed reports."
+readme = "README.md"
+license = { text = "MIT" }
+authors = [{ name = "Kassim Galeb Mahamound" }]
+requires-python = ">=3.11"
+dependencies = []
+classifiers = [
+  "Programming Language :: Python :: 3",
+  "License :: OSI Approved :: MIT License",
+  "Topic :: Security",
+  "Environment :: Console",
+]
+
+[project.optional-dependencies]
+test = ["pytest>=7", "ruff>=0.5"]
+
+[project.scripts]
+pathwarden = "pathwarden.cli:main"
+
+[tool.setuptools.packages.find]
+include = ["pathwarden*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

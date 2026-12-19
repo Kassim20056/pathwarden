@@ -1,0 +1,114 @@
+{
+  "name": "PW-DEMO-2026-001 exposure",
+  "versions": {
+    "attack": "16",
+    "navigator": "5.1.0",
+    "layer": "4.5"
+  },
+  "domain": "enterprise-attack",
+  "description": "Techniques enabled by findings in PW-DEMO-2026-001 (Harbor Diagnostics Lab (fictional)). Score = worst CVSS.",
+  "sorting": 3,
+  "techniques": [
+    {
+      "techniqueID": "T1005",
+      "score": 9.8,
+      "comment": "PW-004",
+      "enabled": true
+    },
+    {
+      "techniqueID": "T1021",
+      "score": 6.8,
+      "comment": "PW-008",
+      "enabled": true
+    },
+    {
+      "techniqueID": "T1021.001",
+      "score": 3.7,
+      "comment": "PW-016",
+      "enabled": true
+    },
+    {
+      "techniqueID": "T1040",
+      "score": 6.8,
+      "comment": "PW-008, PW-012",
+      "enabled": true
+    },
+    {
+      "techniqueID": "T1046",
+      "score": 3.1,
+      "comment": "PW-019, PW-020",
+      "enabled": true
+    },
+    {
+      "techniqueID": "T1078",
+      "score": 6.5,
+      "comment": "PW-010",
+      "enabled": true
+    },
+    {
+      "techniqueID": "T1083",
+      "score": 7.5,
+      "comment": "PW-006, PW-007, PW-010",
+      "enabled": true
+    },
+    {
+      "techniqueID": "T1110.003",
+      "score": 3.7,
+      "comment": "PW-016",
+      "enabled": true
+    },
+    {
+      "techniqueID": "T1189",
+      "score": 3.1,
+      "comment": "PW-017, PW-018",
+      "enabled": true
+    },
+    {
+      "techniqueID": "T1190",
+      "score": 9.8,
+      "comment": "PW-001, PW-002, PW-003, PW-004, PW-005, PW-006, PW-007",
+      "enabled": true
+    },
+    {
+      "techniqueID": "T1195.002",
+      "score": 9.8,
+      "comment": "PW-003",
+      "enabled": true
+    },
+    {
+      "techniqueID": "T1210",
+      "score": 8.1,
+      "comment": "PW-005, PW-011",
+      "enabled": true
+    },
+    {
+      "techniqueID": "T1557",
+      "score": 6.5,
+      "comment": "PW-009, PW-015",
+      "enabled": true
+    },
+    {
+      "techniqueID": "T1557.001",
+      "score": 5.3,
+      "comment": "PW-013, PW-014",
+      "enabled": true
+    },
+    {
+      "techniqueID": "T1592.002",
+      "score": 0.0,
+      "comment": "PW-021, PW-022",
+      "enabled": true
+    }
+  ],
+  "gradient": {
+    "colors": [
+      "#fff7bc",
+      "#fe9929",
+      "#cc0000"
+    ],
+    "minValue": 0,
+    "maxValue": 10
+  },
+  "legendItems": [],
+  "showTechniqueCount": false
+}

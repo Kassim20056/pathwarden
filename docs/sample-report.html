@@ -1,0 +1,532 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Penetration test report: Harbor Diagnostics Lab (fictional)</title><style>
+body{font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;max-width:1000px;margin:2rem auto;padding:0 1rem;color:#1f2933;line-height:1.5}
+h1{border-bottom:3px solid #1f2933;padding-bottom:.3rem}h2{margin-top:2.5rem;border-bottom:1px solid #d9e2ec}
+table{border-collapse:collapse;margin:1rem 0;width:100%}th,td{border:1px solid #d9e2ec;padding:.35rem .6rem;text-align:left;vertical-align:top}
+th{background:#f0f4f8}code{background:#f0f4f8;padding:0 .25rem;border-radius:3px}pre{background:#0f172a;color:#e2e8f0;padding:1rem;overflow:auto;border-radius:6px}
+pre code{background:none}.sev-Critical{color:#fff;background:#7b1e1e}.sev-High{color:#fff;background:#c0392b}.sev-Medium{background:#f5b041}.sev-Low{background:#aed6f1}.sev-Info{background:#e5e8e8}
+.mermaid{background:#fff;border:1px solid #d9e2ec;border-radius:6px;padding:1rem}
+</style><script type="module">import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.esm.min.mjs";mermaid.initialize({startOnLoad:true});</script></head><body>
+<h1 id="penetration-test-report-harbor-diagnostics-lab-fictional">Penetration test report: Harbor Diagnostics Lab (fictional)</h1>
+<table>
+<tr><th>Engagement</th><th>PW-DEMO-2026-001</th></tr>
+<tr><td>Client</td><td>Harbor Diagnostics Lab (fictional)</td></tr>
+<tr><td>Tester</td><td>Kassim Galeb Mahamound</td></tr>
+<tr><td>Authorised by</td><td>Lab owner (synthetic engagement)</td></tr>
+<tr><td>Testing window</td><td>2026-12-01 to 2027-03-31</td></tr>
+<tr><td>Scope file SHA-256</td><td><code>f40864f10948912801e132e4a5e2cba086223e6d788a605031f0644b44ba633e</code></td></tr>
+<tr><td>Report generated</td><td>2026-12-19 23:04 UTC by Pathwarden 0.1.0</td></tr>
+</table>
+<h2 id="1-executive-summary">1. Executive summary</h2>
+<p>We assessed 5 in-scope hosts exposing 13 network services and recorded 22 findings, the most serious rated <strong>Critical</strong>.</p>
+<table>
+<tr><th>Severity</th><th><span class="sev-Critical">Critical</span></th><th><span class="sev-High">High</span></th><th><span class="sev-Medium">Medium</span></th><th><span class="sev-Low">Low</span></th><th><span class="sev-Info">Info</span></th></tr>
+<tr><td>Findings</td><td>4</td><td>3</td><td>8</td><td>5</td><td>2</td></tr>
+</table>
+<p><strong>2 of 2 crown-jewel assets can be reached by chaining the findings below.</strong> The most likely route to each:</p>
+<ul><li><strong>Patient results database</strong> (likelihood 81%): reach files01.harbor.example:21 ftp, then exploit PW-003 (vsftpd 2.3.4 backdoored release (CVE-2011-2523)) to gain code execution on files01.harbor.example (p=0.90), then pivot to db01.harbor.example:6379 redis, then exploit PW-004 (Redis accepts commands without authentication) to gain data on db01.harbor.example (Patient results database) (p=0.90).</li><li><strong>Lab manager workstation</strong> (likelihood 20%): reach files01.harbor.example:21 ftp, then exploit PW-003 (vsftpd 2.3.4 backdoored release (CVE-2011-2523)) to gain code execution on files01.harbor.example (p=0.90), then pivot to ws01.harbor.example:445 microsoft-ds, then exploit PW-014 (SMB message signing not required) to gain code execution on ws01.harbor.example (p=0.23), then read data on ws01.harbor.example (Lab manager workstation).</li></ul>
+<p>Fixing <strong>2 findings</strong> cuts every attack path we found to the crown jewels: PW-004 (Redis accepts commands without authentication), PW-014 (SMB message signing not required). Section 3 explains the order.</p>
+<p>Scanner output contained data on 2 hosts outside the authorised scope (3 record(s) across all sources). That data was discarded on import and is listed in Appendix B.</p>
+<h2 id="2-attack-paths-to-crown-jewels">2. Attack paths to crown jewels</h2>
+<p>Thick arrows are findings an attacker exploits, labelled with the finding and its estimated success probability. Thin arrows are network reachability. Red nodes are crown-jewel assets.</p>
+<pre class="mermaid">flowchart LR
+    n_attacker([&quot;Tester start position&quot;])
+    n_svc_192_0_2_11_21[&quot;files01.harbor.example:21 ftp&quot;]
+    n_foothold_192_0_2_11{{&quot;Code execution on files01.harbor.example&quot;}}
+    n_svc_192_0_2_20_6379[&quot;db01.harbor.example:6379 redis&quot;]
+    n_data_192_0_2_20[(&quot;Data on db01.harbor.example (Patient results database)&quot;)]
+    n_attacker --&gt;|reachable| n_svc_192_0_2_11_21
+    n_svc_192_0_2_11_21 ==&gt;|PW-003 p=0.90| n_foothold_192_0_2_11
+    n_foothold_192_0_2_11 --&gt;|pivot| n_svc_192_0_2_20_6379
+    n_svc_192_0_2_20_6379 ==&gt;|PW-004 p=0.90| n_data_192_0_2_20
+    n_svc_192_0_2_10_443[&quot;web01.harbor.example:443 http&quot;]
+    n_foothold_192_0_2_10{{&quot;Code execution on web01.harbor.example&quot;}}
+    n_attacker --&gt;|reachable| n_svc_192_0_2_10_443
+    n_svc_192_0_2_10_443 ==&gt;|PW-002 p=0.54| n_foothold_192_0_2_10
+    n_foothold_192_0_2_10 --&gt;|pivot| n_svc_192_0_2_20_6379
+    n_svc_192_0_2_10_80[&quot;web01.harbor.example:80 http&quot;]
+    n_attacker --&gt;|reachable| n_svc_192_0_2_10_80
+    n_svc_192_0_2_10_80 ==&gt;|PW-001 p=0.54| n_foothold_192_0_2_10
+    n_svc_192_0_2_30_445[&quot;ws01.harbor.example:445 microsoft-ds&quot;]
+    n_foothold_192_0_2_30{{&quot;Code execution on ws01.harbor.example&quot;}}
+    n_data_192_0_2_30[(&quot;Data on ws01.harbor.example (Lab manager workstation)&quot;)]
+    n_foothold_192_0_2_11 --&gt;|pivot| n_svc_192_0_2_30_445
+    n_svc_192_0_2_30_445 ==&gt;|PW-014 p=0.23| n_foothold_192_0_2_30
+    n_foothold_192_0_2_30 --&gt;|owns the host&#x27;s data| n_data_192_0_2_30
+    n_foothold_192_0_2_10 --&gt;|pivot| n_svc_192_0_2_30_445
+    style n_data_192_0_2_30 fill:#fde2e1,stroke:#c0392b,stroke-width:2px
+    style n_data_192_0_2_20 fill:#fde2e1,stroke:#c0392b,stroke-width:2px</pre>
+<h3 id="patient-results-database">Patient results database</h3>
+<table>
+<tr><th>#</th><th>Likelihood</th><th>Chain</th></tr>
+<tr><td>1</td><td>81%</td><td>reach files01.harbor.example:21 ftp → exploit PW-003 (vsftpd 2.3.4 backdoored release (CVE-2011-2523)) to gain code execution on files01.harbor.example (p=0.90) → pivot to db01.harbor.example:6379 redis → exploit PW-004 (Redis accepts commands without authentication) to gain data on db01.harbor.example (Patient results database) (p=0.90)</td></tr>
+<tr><td>2</td><td>49%</td><td>reach web01.harbor.example:443 http → exploit PW-002 (Apache HTTP Server 2.4.49/2.4.50 path traversal leading to remote code execution (CVE-2021-42013)) to gain code execution on web01.harbor.example (p=0.54) → pivot to db01.harbor.example:6379 redis → exploit PW-004 (Redis accepts commands without authentication) to gain data on db01.harbor.example (Patient results database) (p=0.90)</td></tr>
+<tr><td>3</td><td>49%</td><td>reach web01.harbor.example:80 http → exploit PW-001 (Apache HTTP Server 2.4.49/2.4.50 path traversal leading to remote code execution (CVE-2021-42013)) to gain code execution on web01.harbor.example (p=0.54) → pivot to db01.harbor.example:6379 redis → exploit PW-004 (Redis accepts commands without authentication) to gain data on db01.harbor.example (Patient results database) (p=0.90)</td></tr>
+<tr><td>4</td><td>20%</td><td>reach files01.harbor.example:445 microsoft-ds → exploit PW-013 (SMB message signing not required) to gain code execution on files01.harbor.example (p=0.23) → pivot to db01.harbor.example:6379 redis → exploit PW-004 (Redis accepts commands without authentication) to gain data on db01.harbor.example (Patient results database) (p=0.90)</td></tr>
+<tr><td>5</td><td>15%</td><td>reach web01.harbor.example:22 ssh → exploit PW-005 (OpenSSH signal handler race condition (regreSSHion) (CVE-2024-6387)) to gain code execution on web01.harbor.example (p=0.17) → pivot to db01.harbor.example:6379 redis → exploit PW-004 (Redis accepts commands without authentication) to gain data on db01.harbor.example (Patient results database) (p=0.90)</td></tr>
+</table>
+<h3 id="lab-manager-workstation">Lab manager workstation</h3>
+<table>
+<tr><th>#</th><th>Likelihood</th><th>Chain</th></tr>
+<tr><td>1</td><td>20%</td><td>reach files01.harbor.example:21 ftp → exploit PW-003 (vsftpd 2.3.4 backdoored release (CVE-2011-2523)) to gain code execution on files01.harbor.example (p=0.90) → pivot to ws01.harbor.example:445 microsoft-ds → exploit PW-014 (SMB message signing not required) to gain code execution on ws01.harbor.example (p=0.23) → read data on ws01.harbor.example (Lab manager workstation)</td></tr>
+<tr><td>2</td><td>12%</td><td>reach web01.harbor.example:443 http → exploit PW-002 (Apache HTTP Server 2.4.49/2.4.50 path traversal leading to remote code execution (CVE-2021-42013)) to gain code execution on web01.harbor.example (p=0.54) → pivot to ws01.harbor.example:445 microsoft-ds → exploit PW-014 (SMB message signing not required) to gain code execution on ws01.harbor.example (p=0.23) → read data on ws01.harbor.example (Lab manager workstation)</td></tr>
+<tr><td>3</td><td>12%</td><td>reach web01.harbor.example:80 http → exploit PW-001 (Apache HTTP Server 2.4.49/2.4.50 path traversal leading to remote code execution (CVE-2021-42013)) to gain code execution on web01.harbor.example (p=0.54) → pivot to ws01.harbor.example:445 microsoft-ds → exploit PW-014 (SMB message signing not required) to gain code execution on ws01.harbor.example (p=0.23) → read data on ws01.harbor.example (Lab manager workstation)</td></tr>
+<tr><td>4</td><td>5%</td><td>reach files01.harbor.example:445 microsoft-ds → exploit PW-013 (SMB message signing not required) to gain code execution on files01.harbor.example (p=0.23) → pivot to ws01.harbor.example:445 microsoft-ds → exploit PW-014 (SMB message signing not required) to gain code execution on ws01.harbor.example (p=0.23) → read data on ws01.harbor.example (Lab manager workstation)</td></tr>
+<tr><td>5</td><td>4%</td><td>reach web01.harbor.example:22 ssh → exploit PW-005 (OpenSSH signal handler race condition (regreSSHion) (CVE-2024-6387)) to gain code execution on web01.harbor.example (p=0.17) → pivot to ws01.harbor.example:445 microsoft-ds → exploit PW-014 (SMB message signing not required) to gain code execution on ws01.harbor.example (p=0.23) → read data on ws01.harbor.example (Lab manager workstation)</td></tr>
+</table>
+<p>Likelihoods come from each finding's CVSS exploitability metrics, scaled for known preconditions and detection confidence, and multiplied along the chain. They rank paths against each other; they are not absolute predictions.</p>
+<h2 id="3-fix-first-plan">3. Fix-first plan</h2>
+<p>Each row shows what fixing one finding on its own does to the attack paths above.</p>
+<table>
+<tr><th>Finding</th><th>Title</th><th>Crown jewels cut off</th><th>Risk reduction</th></tr>
+<tr><td>PW-004</td><td>Redis accepts commands without authentication</td><td>Patient results database</td><td>0.81</td></tr>
+<tr><td>PW-014</td><td>SMB message signing not required</td><td>Lab manager workstation</td><td>0.20</td></tr>
+<tr><td>PW-003</td><td>vsftpd 2.3.4 backdoored release (CVE-2011-2523)</td><td>none alone</td><td>0.41</td></tr>
+</table>
+<p>Recommended order to close every path (greedy minimal fix set):</p>
+<ol><li><strong>PW-004</strong> Redis accepts commands without authentication: afterwards 1 of 2 crown jewels still reachable.</li><li><strong>PW-014</strong> SMB message signing not required: afterwards no crown jewel is reachable any more.</li></ol>
+<p>After the path-breaking fixes, work through the remaining findings by severity (section 4).</p>
+<h2 id="4-findings">4. Findings</h2>
+<table>
+<tr><th>ID</th><th>Severity</th><th>CVSS</th><th>Title</th><th>Location</th><th>Confidence</th></tr>
+<tr><td><a href="#pw-001">PW-001</a></td><td><span class="sev-Critical">Critical</span></td><td>9.8</td><td>Apache HTTP Server 2.4.49/2.4.50 path traversal leading to remote code execution (CVE-2021-42013)</td><td>192.0.2.10:80</td><td>firm</td></tr>
+<tr><td><a href="#pw-002">PW-002</a></td><td><span class="sev-Critical">Critical</span></td><td>9.8</td><td>Apache HTTP Server 2.4.49/2.4.50 path traversal leading to remote code execution (CVE-2021-42013)</td><td>192.0.2.10:443</td><td>firm</td></tr>
+<tr><td><a href="#pw-003">PW-003</a></td><td><span class="sev-Critical">Critical</span></td><td>9.8</td><td>vsftpd 2.3.4 backdoored release (CVE-2011-2523)</td><td>192.0.2.11:21</td><td>firm</td></tr>
+<tr><td><a href="#pw-004">PW-004</a></td><td><span class="sev-Critical">Critical</span></td><td>9.8</td><td>Redis accepts commands without authentication</td><td>192.0.2.20:6379</td><td>firm</td></tr>
+<tr><td><a href="#pw-005">PW-005</a></td><td><span class="sev-High">High</span></td><td>8.1</td><td>OpenSSH signal handler race condition (regreSSHion) (CVE-2024-6387)</td><td>192.0.2.10:22</td><td>tentative</td></tr>
+<tr><td><a href="#pw-006">PW-006</a></td><td><span class="sev-High">High</span></td><td>7.5</td><td>Apache HTTP Server 2.4.49 path traversal and file disclosure (CVE-2021-41773)</td><td>192.0.2.10:80</td><td>confirmed</td></tr>
+<tr><td><a href="#pw-007">PW-007</a></td><td><span class="sev-High">High</span></td><td>7.5</td><td>Apache HTTP Server 2.4.49 path traversal and file disclosure (CVE-2021-41773)</td><td>192.0.2.10:443</td><td>firm</td></tr>
+<tr><td><a href="#pw-008">PW-008</a></td><td><span class="sev-Medium">Medium</span></td><td>6.8</td><td>Telnet exposes credentials in cleartext</td><td>192.0.2.40:23</td><td>firm</td></tr>
+<tr><td><a href="#pw-009">PW-009</a></td><td><span class="sev-Medium">Medium</span></td><td>6.5</td><td>TLS certificate is not trusted</td><td>192.0.2.10:443</td><td>firm</td></tr>
+<tr><td><a href="#pw-010">PW-010</a></td><td><span class="sev-Medium">Medium</span></td><td>6.5</td><td>Anonymous FTP access with a writable directory</td><td>192.0.2.11:21</td><td>firm</td></tr>
+<tr><td><a href="#pw-011">PW-011</a></td><td><span class="sev-Medium">Medium</span></td><td>5.6</td><td>SMBv1 protocol enabled</td><td>192.0.2.11:445</td><td>firm</td></tr>
+<tr><td><a href="#pw-012">PW-012</a></td><td><span class="sev-Medium">Medium</span></td><td>5.3</td><td>FTP transfers credentials and files in cleartext</td><td>192.0.2.11:21</td><td>firm</td></tr>
+<tr><td><a href="#pw-013">PW-013</a></td><td><span class="sev-Medium">Medium</span></td><td>5.3</td><td>SMB message signing not required</td><td>192.0.2.11:445</td><td>firm</td></tr>
+<tr><td><a href="#pw-014">PW-014</a></td><td><span class="sev-Medium">Medium</span></td><td>5.3</td><td>SMB message signing not required</td><td>192.0.2.30:445</td><td>firm</td></tr>
+<tr><td><a href="#pw-015">PW-015</a></td><td><span class="sev-Medium">Medium</span></td><td>4.8</td><td>Deprecated TLS/SSL protocol versions accepted</td><td>192.0.2.10:443</td><td>firm</td></tr>
+<tr><td><a href="#pw-016">PW-016</a></td><td><span class="sev-Low">Low</span></td><td>3.7</td><td>RDP remote administration exposed</td><td>192.0.2.30:3389</td><td>firm</td></tr>
+<tr><td><a href="#pw-017">PW-017</a></td><td><span class="sev-Low">Low</span></td><td>3.1</td><td>HTTP security headers missing</td><td>192.0.2.10:80</td><td>firm</td></tr>
+<tr><td><a href="#pw-018">PW-018</a></td><td><span class="sev-Low">Low</span></td><td>3.1</td><td>HTTP security headers missing</td><td>192.0.2.10:443</td><td>firm</td></tr>
+<tr><td><a href="#pw-019">PW-019</a></td><td><span class="sev-Low">Low</span></td><td>3.1</td><td>Database service reachable from the tester's network (mysql)</td><td>192.0.2.20:3306</td><td>firm</td></tr>
+<tr><td><a href="#pw-020">PW-020</a></td><td><span class="sev-Low">Low</span></td><td>3.1</td><td>Database service reachable from the tester's network (redis)</td><td>192.0.2.20:6379</td><td>firm</td></tr>
+<tr><td><a href="#pw-021">PW-021</a></td><td><span class="sev-Info">Info</span></td><td>0.0</td><td>Web server discloses its software version</td><td>192.0.2.10:80</td><td>firm</td></tr>
+<tr><td><a href="#pw-022">PW-022</a></td><td><span class="sev-Info">Info</span></td><td>0.0</td><td>Web server discloses its software version</td><td>192.0.2.10:443</td><td>firm</td></tr>
+</table>
+<h3 id="pw-001">PW-001</h3>
+<p><strong>Apache HTTP Server 2.4.49/2.4.50 path traversal leading to remote code execution (CVE-2021-42013)</strong></p>
+<table>
+<tr><th>Severity</th><th><span class="sev-Critical">Critical</span> (9.8)</th></tr>
+<tr><td>CVSS v3.1</td><td><code>CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H</code></td></tr>
+<tr><td>Affected</td><td>192.0.2.10:80 (web01.harbor.example)</td></tr>
+<tr><td>CVE</td><td>CVE-2021-42013</td></tr>
+<tr><td>CWE</td><td><a href="https://cwe.mitre.org/data/definitions/22.html">CWE-22</a></td></tr>
+<tr><td>MITRE ATT&amp;CK</td><td><a href="https://attack.mitre.org/techniques/T1190/">T1190</a></td></tr>
+<tr><td>Confidence</td><td>firm</td></tr>
+<tr><td>Detected by</td><td>nmap, nuclei</td></tr>
+<tr><td>Evidence</td><td>E-0001, E-0003</td></tr>
+</table>
+<p>The service on port 80 identifies itself as Apache httpd 2.4.49 (Unix), a version affected by CVE-2021-42013. Code execution needs mod_cgi (or mod_cgid) enabled; without it the impact is file disclosure.</p>
+<p>Observation:</p>
+<pre><code>version string: Apache httpd 2.4.49 (Unix)</code></pre>
+<p><strong>Remediation.</strong> Upgrade Apache HTTP Server to 2.4.51 or later. Disable mod_cgi where it is not needed.</p>
+<p>References: https://nvd.nist.gov/vuln/detail/CVE-2021-42013, https://httpd.apache.org/security/vulnerabilities_24.html</p>
+<h3 id="pw-002">PW-002</h3>
+<p><strong>Apache HTTP Server 2.4.49/2.4.50 path traversal leading to remote code execution (CVE-2021-42013)</strong></p>
+<table>
+<tr><th>Severity</th><th><span class="sev-Critical">Critical</span> (9.8)</th></tr>
+<tr><td>CVSS v3.1</td><td><code>CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H</code></td></tr>
+<tr><td>Affected</td><td>192.0.2.10:443 (web01.harbor.example)</td></tr>
+<tr><td>CVE</td><td>CVE-2021-42013</td></tr>
+<tr><td>CWE</td><td><a href="https://cwe.mitre.org/data/definitions/22.html">CWE-22</a></td></tr>
+<tr><td>MITRE ATT&amp;CK</td><td><a href="https://attack.mitre.org/techniques/T1190/">T1190</a></td></tr>
+<tr><td>Confidence</td><td>firm</td></tr>
+<tr><td>Detected by</td><td>nmap, nessus</td></tr>
+<tr><td>Evidence</td><td>E-0001, E-0002</td></tr>
+</table>
+<p>The service on port 443 identifies itself as Apache httpd 2.4.49 (Unix), a version affected by CVE-2021-42013. Code execution needs mod_cgi (or mod_cgid) enabled; without it the impact is file disclosure.</p>
+<p>Observation:</p>
+<pre><code>version string: Apache httpd 2.4.49 (Unix)</code></pre>
+<p><strong>Remediation.</strong> Upgrade Apache HTTP Server to 2.4.51 or later. Disable mod_cgi where it is not needed.</p>
+<p>References: https://nvd.nist.gov/vuln/detail/CVE-2021-42013, https://httpd.apache.org/security/vulnerabilities_24.html</p>
+<h3 id="pw-003">PW-003</h3>
+<p><strong>vsftpd 2.3.4 backdoored release (CVE-2011-2523)</strong></p>
+<table>
+<tr><th>Severity</th><th><span class="sev-Critical">Critical</span> (9.8)</th></tr>
+<tr><td>CVSS v3.1</td><td><code>CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H</code></td></tr>
+<tr><td>Affected</td><td>192.0.2.11:21 (files01.harbor.example)</td></tr>
+<tr><td>CVE</td><td>CVE-2011-2523</td></tr>
+<tr><td>CWE</td><td><a href="https://cwe.mitre.org/data/definitions/506.html">CWE-506</a></td></tr>
+<tr><td>MITRE ATT&amp;CK</td><td><a href="https://attack.mitre.org/techniques/T1190/">T1190</a>, <a href="https://attack.mitre.org/techniques/T1195/002/">T1195.002</a></td></tr>
+<tr><td>Confidence</td><td>firm</td></tr>
+<tr><td>Detected by</td><td>nmap</td></tr>
+<tr><td>Evidence</td><td>E-0001</td></tr>
+</table>
+<p>The service on port 21 identifies itself as vsftpd 2.3.4, a version affected by CVE-2011-2523.</p>
+<p>Observation:</p>
+<pre><code>version string: vsftpd 2.3.4</code></pre>
+<p><strong>Remediation.</strong> Remove this build immediately, rebuild the host from a trusted image and install vsftpd from a verified source. Treat the host as possibly compromised.</p>
+<p>References: https://nvd.nist.gov/vuln/detail/CVE-2011-2523</p>
+<h3 id="pw-004">PW-004</h3>
+<p><strong>Redis accepts commands without authentication</strong></p>
+<table>
+<tr><th>Severity</th><th><span class="sev-Critical">Critical</span> (9.8)</th></tr>
+<tr><td>CVSS v3.1</td><td><code>CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H</code></td></tr>
+<tr><td>Affected</td><td>192.0.2.20:6379 (db01.harbor.example)</td></tr>
+<tr><td>CWE</td><td><a href="https://cwe.mitre.org/data/definitions/306.html">CWE-306</a></td></tr>
+<tr><td>MITRE ATT&amp;CK</td><td><a href="https://attack.mitre.org/techniques/T1190/">T1190</a>, <a href="https://attack.mitre.org/techniques/T1005/">T1005</a></td></tr>
+<tr><td>Confidence</td><td>firm</td></tr>
+<tr><td>Detected by</td><td>nmap</td></tr>
+<tr><td>Evidence</td><td>E-0001</td></tr>
+</table>
+<p>The Redis server answered an INFO request without credentials. Anyone who can reach it can read and change every key, and Redis features such as CONFIG SET are a well-known route to code execution on the host.</p>
+<p>Observation:</p>
+<pre><code>Version: 7.0.15
+  Operating System: Linux 5.15.0-91-generic x86_64
+  Architecture: 64 bits
+  Process ID: 811
+  Used CPU (sys): 2.31
+  Connected clients: 3
+  Role: master</code></pre>
+<p><strong>Remediation.</strong> Enable authentication (requirepass or ACL users), bind Redis to localhost or the application network only, and rename or disable dangerous commands such as CONFIG.</p>
+<h3 id="pw-005">PW-005</h3>
+<p><strong>OpenSSH signal handler race condition (regreSSHion) (CVE-2024-6387)</strong></p>
+<table>
+<tr><th>Severity</th><th><span class="sev-High">High</span> (8.1)</th></tr>
+<tr><td>CVSS v3.1</td><td><code>CVSS:3.1/AV:N/AC:H/PR:N/UI:N/S:U/C:H/I:H/A:H</code></td></tr>
+<tr><td>Affected</td><td>192.0.2.10:22 (web01.harbor.example)</td></tr>
+<tr><td>CVE</td><td>CVE-2024-6387</td></tr>
+<tr><td>CWE</td><td><a href="https://cwe.mitre.org/data/definitions/364.html">CWE-364</a></td></tr>
+<tr><td>MITRE ATT&amp;CK</td><td><a href="https://attack.mitre.org/techniques/T1190/">T1190</a>, <a href="https://attack.mitre.org/techniques/T1210/">T1210</a></td></tr>
+<tr><td>Confidence</td><td>tentative</td></tr>
+<tr><td>Detected by</td><td>nmap</td></tr>
+<tr><td>Evidence</td><td>E-0001</td></tr>
+</table>
+<p>The service on port 22 identifies itself as OpenSSH 8.9p1 Ubuntu 3ubuntu0.1 Ubuntu Linux; protocol 2.0, a version affected by CVE-2024-6387. Exploitation depends on winning a timing race and is slow and unreliable in practice. The build string names a distribution package, and distributions often backport fixes without changing the upstream version, so confirm the installed package version with an authenticated check before treating this as confirmed.</p>
+<p>Observation:</p>
+<pre><code>version string: OpenSSH 8.9p1 Ubuntu 3ubuntu0.1 Ubuntu Linux; protocol 2.0</code></pre>
+<p><strong>Remediation.</strong> Upgrade OpenSSH to 9.8p1 or later (or the distribution's patched package). Until then, LoginGraceTime 0 in sshd_config removes the race at the cost of easier connection exhaustion.</p>
+<p>References: https://nvd.nist.gov/vuln/detail/CVE-2024-6387, https://www.openssh.com/txt/release-9.8</p>
+<h3 id="pw-006">PW-006</h3>
+<p><strong>Apache HTTP Server 2.4.49 path traversal and file disclosure (CVE-2021-41773)</strong></p>
+<table>
+<tr><th>Severity</th><th><span class="sev-High">High</span> (7.5)</th></tr>
+<tr><td>CVSS v3.1</td><td><code>CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:N/A:N</code></td></tr>
+<tr><td>Affected</td><td>192.0.2.10:80 (web01.harbor.example)</td></tr>
+<tr><td>CVE</td><td>CVE-2021-41773</td></tr>
+<tr><td>CWE</td><td><a href="https://cwe.mitre.org/data/definitions/22.html">CWE-22</a></td></tr>
+<tr><td>MITRE ATT&amp;CK</td><td><a href="https://attack.mitre.org/techniques/T1190/">T1190</a>, <a href="https://attack.mitre.org/techniques/T1083/">T1083</a></td></tr>
+<tr><td>Confidence</td><td>confirmed</td></tr>
+<tr><td>Detected by</td><td>nmap, nuclei</td></tr>
+<tr><td>Evidence</td><td>E-0001, E-0003</td></tr>
+</table>
+<p>The service on port 80 identifies itself as Apache httpd 2.4.49 (Unix), a version affected by CVE-2021-41773.</p>
+<p>Observation:</p>
+<pre><code>version string: Apache httpd 2.4.49 (Unix)
+matched at http://192.0.2.10/icons/.%2e/%2e%2e/%2e%2e/%2e%2e/etc/hosts
+extracted: 127.0.0.1 localhost</code></pre>
+<p><strong>Remediation.</strong> Upgrade Apache HTTP Server to 2.4.51 or later and keep <code>Require all denied</code> on the filesystem root.</p>
+<p>References: https://nvd.nist.gov/vuln/detail/CVE-2021-41773, https://httpd.apache.org/security/vulnerabilities_24.html</p>
+<h3 id="pw-007">PW-007</h3>
+<p><strong>Apache HTTP Server 2.4.49 path traversal and file disclosure (CVE-2021-41773)</strong></p>
+<table>
+<tr><th>Severity</th><th><span class="sev-High">High</span> (7.5)</th></tr>
+<tr><td>CVSS v3.1</td><td><code>CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:N/A:N</code></td></tr>
+<tr><td>Affected</td><td>192.0.2.10:443 (web01.harbor.example)</td></tr>
+<tr><td>CVE</td><td>CVE-2021-41773</td></tr>
+<tr><td>CWE</td><td><a href="https://cwe.mitre.org/data/definitions/22.html">CWE-22</a></td></tr>
+<tr><td>MITRE ATT&amp;CK</td><td><a href="https://attack.mitre.org/techniques/T1190/">T1190</a>, <a href="https://attack.mitre.org/techniques/T1083/">T1083</a></td></tr>
+<tr><td>Confidence</td><td>firm</td></tr>
+<tr><td>Detected by</td><td>nmap, nessus</td></tr>
+<tr><td>Evidence</td><td>E-0001, E-0002</td></tr>
+</table>
+<p>The service on port 443 identifies itself as Apache httpd 2.4.49 (Unix), a version affected by CVE-2021-41773.</p>
+<p>Observation:</p>
+<pre><code>version string: Apache httpd 2.4.49 (Unix)</code></pre>
+<p><strong>Remediation.</strong> Upgrade Apache HTTP Server to 2.4.51 or later and keep <code>Require all denied</code> on the filesystem root.</p>
+<p>References: https://nvd.nist.gov/vuln/detail/CVE-2021-41773, https://httpd.apache.org/security/vulnerabilities_24.html</p>
+<h3 id="pw-008">PW-008</h3>
+<p><strong>Telnet exposes credentials in cleartext</strong></p>
+<table>
+<tr><th>Severity</th><th><span class="sev-Medium">Medium</span> (6.8)</th></tr>
+<tr><td>CVSS v3.1</td><td><code>CVSS:3.1/AV:A/AC:H/PR:N/UI:N/S:U/C:H/I:H/A:N</code></td></tr>
+<tr><td>Affected</td><td>192.0.2.40:23 (legacy-ctl.harbor.example)</td></tr>
+<tr><td>CWE</td><td><a href="https://cwe.mitre.org/data/definitions/319.html">CWE-319</a></td></tr>
+<tr><td>MITRE ATT&amp;CK</td><td><a href="https://attack.mitre.org/techniques/T1040/">T1040</a>, <a href="https://attack.mitre.org/techniques/T1021/">T1021</a></td></tr>
+<tr><td>Confidence</td><td>firm</td></tr>
+<tr><td>Detected by</td><td>nmap</td></tr>
+<tr><td>Evidence</td><td>E-0001</td></tr>
+</table>
+<p>Telnet sends usernames, passwords and the whole session unencrypted. Anyone on the network path can capture administrator credentials.</p>
+<p>Observation:</p>
+<pre><code>open service: 23/tcp telnet (BusyBox telnetd)</code></pre>
+<p><strong>Remediation.</strong> Disable Telnet and use SSH with key-based authentication.</p>
+<h3 id="pw-009">PW-009</h3>
+<p><strong>TLS certificate is not trusted</strong></p>
+<table>
+<tr><th>Severity</th><th><span class="sev-Medium">Medium</span> (6.5)</th></tr>
+<tr><td>CVSS v3.1</td><td><code>CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:L/I:L/A:N</code></td></tr>
+<tr><td>Affected</td><td>192.0.2.10:443 (web01.harbor.example)</td></tr>
+<tr><td>CWE</td><td><a href="https://cwe.mitre.org/data/definitions/295.html">CWE-295</a></td></tr>
+<tr><td>MITRE ATT&amp;CK</td><td><a href="https://attack.mitre.org/techniques/T1557/">T1557</a></td></tr>
+<tr><td>Confidence</td><td>firm</td></tr>
+<tr><td>Detected by</td><td>nmap, nessus</td></tr>
+<tr><td>Evidence</td><td>E-0001, E-0002</td></tr>
+</table>
+<p>The certificate presented on port 443 does not validate (self-signed certificate (subject equals issuer)). Users learn to click through warnings, which makes interception attacks practical.</p>
+<p>Observation:</p>
+<pre><code>self-signed certificate (subject equals issuer)
+The certificate chain ends in an unrecognized self-signed certificate.</code></pre>
+<p><strong>Remediation.</strong> Issue a certificate from a trusted (public or internal enterprise) CA and deploy that CA to clients.</p>
+<h3 id="pw-010">PW-010</h3>
+<p><strong>Anonymous FTP access with a writable directory</strong></p>
+<table>
+<tr><th>Severity</th><th><span class="sev-Medium">Medium</span> (6.5)</th></tr>
+<tr><td>CVSS v3.1</td><td><code>CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:L/I:L/A:N</code></td></tr>
+<tr><td>Affected</td><td>192.0.2.11:21 (files01.harbor.example)</td></tr>
+<tr><td>CWE</td><td><a href="https://cwe.mitre.org/data/definitions/284.html">CWE-284</a></td></tr>
+<tr><td>MITRE ATT&amp;CK</td><td><a href="https://attack.mitre.org/techniques/T1083/">T1083</a>, <a href="https://attack.mitre.org/techniques/T1078/">T1078</a></td></tr>
+<tr><td>Confidence</td><td>firm</td></tr>
+<tr><td>Detected by</td><td>nmap</td></tr>
+<tr><td>Evidence</td><td>E-0001</td></tr>
+</table>
+<p>The FTP server accepts the anonymous account. Anyone who can reach it can list and download files and upload new ones.</p>
+<p>Observation:</p>
+<pre><code>Anonymous FTP login allowed (FTP code 230)
+drwxrwxrwx    2 0        0            4096 Dec 01 09:00 incoming [NSE: writeable]
+-rw-r--r--    1 0        0           18233 Nov 30 17:44 results-export-template.csv</code></pre>
+<p><strong>Remediation.</strong> Disable anonymous login (anonymous_enable=NO for vsftpd) unless a public download area is required, and never allow anonymous writes.</p>
+<h3 id="pw-011">PW-011</h3>
+<p><strong>SMBv1 protocol enabled</strong></p>
+<table>
+<tr><th>Severity</th><th><span class="sev-Medium">Medium</span> (5.6)</th></tr>
+<tr><td>CVSS v3.1</td><td><code>CVSS:3.1/AV:N/AC:H/PR:N/UI:N/S:U/C:L/I:L/A:L</code></td></tr>
+<tr><td>Affected</td><td>192.0.2.11:445 (files01.harbor.example)</td></tr>
+<tr><td>CWE</td><td><a href="https://cwe.mitre.org/data/definitions/693.html">CWE-693</a></td></tr>
+<tr><td>MITRE ATT&amp;CK</td><td><a href="https://attack.mitre.org/techniques/T1210/">T1210</a></td></tr>
+<tr><td>Confidence</td><td>firm</td></tr>
+<tr><td>Detected by</td><td>nmap</td></tr>
+<tr><td>Evidence</td><td>E-0001</td></tr>
+</table>
+<p>The host still negotiates SMBv1, the protocol version abused by EternalBlue-era worms. It offers no protection that later versions lack and Microsoft has deprecated it.</p>
+<p>Observation:</p>
+<pre><code>dialects: 
+    NT LM 0.12 (SMBv1) [dangerous, but default]
+    2:0:2
+    2:1:0
+    3:0:0
+    3:1:1</code></pre>
+<p><strong>Remediation.</strong> Disable SMBv1 (Set-SmbServerConfiguration -EnableSMB1Protocol $false) after checking no legacy client needs it.</p>
+<h3 id="pw-012">PW-012</h3>
+<p><strong>FTP transfers credentials and files in cleartext</strong></p>
+<table>
+<tr><th>Severity</th><th><span class="sev-Medium">Medium</span> (5.3)</th></tr>
+<tr><td>CVSS v3.1</td><td><code>CVSS:3.1/AV:A/AC:H/PR:N/UI:N/S:U/C:H/I:N/A:N</code></td></tr>
+<tr><td>Affected</td><td>192.0.2.11:21 (files01.harbor.example)</td></tr>
+<tr><td>CWE</td><td><a href="https://cwe.mitre.org/data/definitions/319.html">CWE-319</a></td></tr>
+<tr><td>MITRE ATT&amp;CK</td><td><a href="https://attack.mitre.org/techniques/T1040/">T1040</a></td></tr>
+<tr><td>Confidence</td><td>firm</td></tr>
+<tr><td>Detected by</td><td>nmap</td></tr>
+<tr><td>Evidence</td><td>E-0001</td></tr>
+</table>
+<p>FTP authenticates and transfers data without encryption, so credentials and files can be read on the network path.</p>
+<p>Observation:</p>
+<pre><code>open service: 21/tcp ftp (vsftpd 2.3.4)</code></pre>
+<p><strong>Remediation.</strong> Replace FTP with SFTP, or require explicit FTPS (AUTH TLS) for every session.</p>
+<h3 id="pw-013">PW-013</h3>
+<p><strong>SMB message signing not required</strong></p>
+<table>
+<tr><th>Severity</th><th><span class="sev-Medium">Medium</span> (5.3)</th></tr>
+<tr><td>CVSS v3.1</td><td><code>CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:L/A:N</code></td></tr>
+<tr><td>Affected</td><td>192.0.2.11:445 (files01.harbor.example)</td></tr>
+<tr><td>CWE</td><td><a href="https://cwe.mitre.org/data/definitions/347.html">CWE-347</a></td></tr>
+<tr><td>MITRE ATT&amp;CK</td><td><a href="https://attack.mitre.org/techniques/T1557/001/">T1557.001</a></td></tr>
+<tr><td>Confidence</td><td>firm</td></tr>
+<tr><td>Detected by</td><td>nmap</td></tr>
+<tr><td>Evidence</td><td>E-0001</td></tr>
+</table>
+<p>The SMB server does not require signing, so an attacker who can capture an authentication attempt (for example through name-resolution poisoning) can relay it to this host and act as that user.</p>
+<p>Observation:</p>
+<pre><code>3:1:1: 
+    Message signing enabled but not required</code></pre>
+<p><strong>Remediation.</strong> Require SMB signing on servers and clients (Group Policy: 'Microsoft network server: Digitally sign communications (always)').</p>
+<h3 id="pw-014">PW-014</h3>
+<p><strong>SMB message signing not required</strong></p>
+<table>
+<tr><th>Severity</th><th><span class="sev-Medium">Medium</span> (5.3)</th></tr>
+<tr><td>CVSS v3.1</td><td><code>CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:L/A:N</code></td></tr>
+<tr><td>Affected</td><td>192.0.2.30:445 (ws01.harbor.example)</td></tr>
+<tr><td>CWE</td><td><a href="https://cwe.mitre.org/data/definitions/347.html">CWE-347</a></td></tr>
+<tr><td>MITRE ATT&amp;CK</td><td><a href="https://attack.mitre.org/techniques/T1557/001/">T1557.001</a></td></tr>
+<tr><td>Confidence</td><td>firm</td></tr>
+<tr><td>Detected by</td><td>nmap, nessus</td></tr>
+<tr><td>Evidence</td><td>E-0001, E-0002</td></tr>
+</table>
+<p>The SMB server does not require signing, so an attacker who can capture an authentication attempt (for example through name-resolution poisoning) can relay it to this host and act as that user.</p>
+<p>Observation:</p>
+<pre><code>3:1:1: 
+    Message signing enabled but not required</code></pre>
+<p><strong>Remediation.</strong> Require SMB signing on servers and clients (Group Policy: 'Microsoft network server: Digitally sign communications (always)').</p>
+<h3 id="pw-015">PW-015</h3>
+<p><strong>Deprecated TLS/SSL protocol versions accepted</strong></p>
+<table>
+<tr><th>Severity</th><th><span class="sev-Medium">Medium</span> (4.8)</th></tr>
+<tr><td>CVSS v3.1</td><td><code>CVSS:3.1/AV:N/AC:H/PR:N/UI:N/S:U/C:L/I:L/A:N</code></td></tr>
+<tr><td>Affected</td><td>192.0.2.10:443 (web01.harbor.example)</td></tr>
+<tr><td>CWE</td><td><a href="https://cwe.mitre.org/data/definitions/327.html">CWE-327</a></td></tr>
+<tr><td>MITRE ATT&amp;CK</td><td><a href="https://attack.mitre.org/techniques/T1557/">T1557</a></td></tr>
+<tr><td>Confidence</td><td>firm</td></tr>
+<tr><td>Detected by</td><td>nmap, nessus</td></tr>
+<tr><td>Evidence</td><td>E-0001, E-0002</td></tr>
+</table>
+<p>The service accepts TLSv1.0, which RFC 8996 deprecated.</p>
+<p>Observation:</p>
+<pre><code>accepted: TLSv1.0</code></pre>
+<p><strong>Remediation.</strong> Allow only TLS 1.2 and TLS 1.3.</p>
+<h3 id="pw-016">PW-016</h3>
+<p><strong>RDP remote administration exposed</strong></p>
+<table>
+<tr><th>Severity</th><th><span class="sev-Low">Low</span> (3.7)</th></tr>
+<tr><td>CVSS v3.1</td><td><code>CVSS:3.1/AV:N/AC:H/PR:N/UI:N/S:U/C:L/I:N/A:N</code></td></tr>
+<tr><td>Affected</td><td>192.0.2.30:3389 (ws01.harbor.example)</td></tr>
+<tr><td>CWE</td><td><a href="https://cwe.mitre.org/data/definitions/284.html">CWE-284</a></td></tr>
+<tr><td>MITRE ATT&amp;CK</td><td><a href="https://attack.mitre.org/techniques/T1021/001/">T1021.001</a>, <a href="https://attack.mitre.org/techniques/T1110/003/">T1110.003</a></td></tr>
+<tr><td>Confidence</td><td>firm</td></tr>
+<tr><td>Detected by</td><td>nmap</td></tr>
+<tr><td>Evidence</td><td>E-0001</td></tr>
+</table>
+<p>RDP is reachable from the tester's network, which invites password spraying and exposes the host to any future pre-authentication vulnerability.</p>
+<p>Observation:</p>
+<pre><code>open service: 3389/tcp ms-wbt-server (Microsoft Terminal Services)</code></pre>
+<p><strong>Remediation.</strong> Put RDP behind a VPN or a jump host with multi-factor authentication, and enable Network Level Authentication for RDP.</p>
+<h3 id="pw-017">PW-017</h3>
+<p><strong>HTTP security headers missing</strong></p>
+<table>
+<tr><th>Severity</th><th><span class="sev-Low">Low</span> (3.1)</th></tr>
+<tr><td>CVSS v3.1</td><td><code>CVSS:3.1/AV:N/AC:H/PR:N/UI:R/S:U/C:L/I:N/A:N</code></td></tr>
+<tr><td>Affected</td><td>192.0.2.10:80 (web01.harbor.example)</td></tr>
+<tr><td>CWE</td><td><a href="https://cwe.mitre.org/data/definitions/693.html">CWE-693</a></td></tr>
+<tr><td>MITRE ATT&amp;CK</td><td><a href="https://attack.mitre.org/techniques/T1189/">T1189</a></td></tr>
+<tr><td>Confidence</td><td>firm</td></tr>
+<tr><td>Detected by</td><td>nmap, nuclei</td></tr>
+<tr><td>Evidence</td><td>E-0001, E-0003</td></tr>
+</table>
+<p>The web server does not send Content-Security-Policy, X-Content-Type-Options, X-Frame-Options. These headers are cheap defence in depth against cross-site scripting, clickjacking, MIME sniffing and protocol downgrade.</p>
+<p>Observation:</p>
+<pre><code>missing: Content-Security-Policy, X-Content-Type-Options, X-Frame-Options</code></pre>
+<p><strong>Remediation.</strong> Add the missing headers at the web server or reverse proxy, starting with a report-only CSP.</p>
+<h3 id="pw-018">PW-018</h3>
+<p><strong>HTTP security headers missing</strong></p>
+<table>
+<tr><th>Severity</th><th><span class="sev-Low">Low</span> (3.1)</th></tr>
+<tr><td>CVSS v3.1</td><td><code>CVSS:3.1/AV:N/AC:H/PR:N/UI:R/S:U/C:L/I:N/A:N</code></td></tr>
+<tr><td>Affected</td><td>192.0.2.10:443 (web01.harbor.example)</td></tr>
+<tr><td>CWE</td><td><a href="https://cwe.mitre.org/data/definitions/693.html">CWE-693</a></td></tr>
+<tr><td>MITRE ATT&amp;CK</td><td><a href="https://attack.mitre.org/techniques/T1189/">T1189</a></td></tr>
+<tr><td>Confidence</td><td>firm</td></tr>
+<tr><td>Detected by</td><td>nmap, nessus</td></tr>
+<tr><td>Evidence</td><td>E-0001, E-0002</td></tr>
+</table>
+<p>The web server does not send Content-Security-Policy, X-Content-Type-Options, X-Frame-Options, Strict-Transport-Security. These headers are cheap defence in depth against cross-site scripting, clickjacking, MIME sniffing and protocol downgrade.</p>
+<p>Observation:</p>
+<pre><code>missing: Content-Security-Policy, X-Content-Type-Options, X-Frame-Options, Strict-Transport-Security</code></pre>
+<p><strong>Remediation.</strong> Add the missing headers at the web server or reverse proxy, starting with a report-only CSP.</p>
+<h3 id="pw-019">PW-019</h3>
+<p><strong>Database service reachable from the tester's network (mysql)</strong></p>
+<table>
+<tr><th>Severity</th><th><span class="sev-Low">Low</span> (3.1)</th></tr>
+<tr><td>CVSS v3.1</td><td><code>CVSS:3.1/AV:N/AC:H/PR:L/UI:N/S:U/C:L/I:N/A:N</code></td></tr>
+<tr><td>Affected</td><td>192.0.2.20:3306 (db01.harbor.example)</td></tr>
+<tr><td>CWE</td><td><a href="https://cwe.mitre.org/data/definitions/284.html">CWE-284</a></td></tr>
+<tr><td>MITRE ATT&amp;CK</td><td><a href="https://attack.mitre.org/techniques/T1046/">T1046</a></td></tr>
+<tr><td>Confidence</td><td>firm</td></tr>
+<tr><td>Detected by</td><td>nmap</td></tr>
+<tr><td>Evidence</td><td>E-0001</td></tr>
+</table>
+<p>A database listener is reachable from the tester's position. Databases should only accept connections from the application tier that needs them.</p>
+<p>Observation:</p>
+<pre><code>open service: 3306/tcp mysql (MySQL 5.7.44)</code></pre>
+<p><strong>Remediation.</strong> Restrict the listener with host firewall rules or network segmentation to the application servers only.</p>
+<h3 id="pw-020">PW-020</h3>
+<p><strong>Database service reachable from the tester's network (redis)</strong></p>
+<table>
+<tr><th>Severity</th><th><span class="sev-Low">Low</span> (3.1)</th></tr>
+<tr><td>CVSS v3.1</td><td><code>CVSS:3.1/AV:N/AC:H/PR:L/UI:N/S:U/C:L/I:N/A:N</code></td></tr>
+<tr><td>Affected</td><td>192.0.2.20:6379 (db01.harbor.example)</td></tr>
+<tr><td>CWE</td><td><a href="https://cwe.mitre.org/data/definitions/284.html">CWE-284</a></td></tr>
+<tr><td>MITRE ATT&amp;CK</td><td><a href="https://attack.mitre.org/techniques/T1046/">T1046</a></td></tr>
+<tr><td>Confidence</td><td>firm</td></tr>
+<tr><td>Detected by</td><td>nmap</td></tr>
+<tr><td>Evidence</td><td>E-0001</td></tr>
+</table>
+<p>A database listener is reachable from the tester's position. Databases should only accept connections from the application tier that needs them.</p>
+<p>Observation:</p>
+<pre><code>open service: 6379/tcp redis (Redis key-value store 7.0.15)</code></pre>
+<p><strong>Remediation.</strong> Restrict the listener with host firewall rules or network segmentation to the application servers only.</p>
+<h3 id="pw-021">PW-021</h3>
+<p><strong>Web server discloses its software version</strong></p>
+<table>
+<tr><th>Severity</th><th><span class="sev-Info">Info</span> (0.0)</th></tr>
+<tr><td>CVSS v3.1</td><td><code>CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:N/A:N</code></td></tr>
+<tr><td>Affected</td><td>192.0.2.10:80 (web01.harbor.example)</td></tr>
+<tr><td>CWE</td><td><a href="https://cwe.mitre.org/data/definitions/200.html">CWE-200</a></td></tr>
+<tr><td>MITRE ATT&amp;CK</td><td><a href="https://attack.mitre.org/techniques/T1592/002/">T1592.002</a></td></tr>
+<tr><td>Confidence</td><td>firm</td></tr>
+<tr><td>Detected by</td><td>nmap, nuclei</td></tr>
+<tr><td>Evidence</td><td>E-0001, E-0003</td></tr>
+</table>
+<p>The Server header reads 'Apache/2.4.49 (Unix)', which tells an attacker exactly which advisories to try.</p>
+<p>Observation:</p>
+<pre><code>Server: Apache/2.4.49 (Unix)</code></pre>
+<p><strong>Remediation.</strong> Hide the version (ServerTokens Prod for Apache, server_tokens off for nginx).</p>
+<h3 id="pw-022">PW-022</h3>
+<p><strong>Web server discloses its software version</strong></p>
+<table>
+<tr><th>Severity</th><th><span class="sev-Info">Info</span> (0.0)</th></tr>
+<tr><td>CVSS v3.1</td><td><code>CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:N/A:N</code></td></tr>
+<tr><td>Affected</td><td>192.0.2.10:443 (web01.harbor.example)</td></tr>
+<tr><td>CWE</td><td><a href="https://cwe.mitre.org/data/definitions/200.html">CWE-200</a></td></tr>
+<tr><td>MITRE ATT&amp;CK</td><td><a href="https://attack.mitre.org/techniques/T1592/002/">T1592.002</a></td></tr>
+<tr><td>Confidence</td><td>firm</td></tr>
+<tr><td>Detected by</td><td>nmap, nessus</td></tr>
+<tr><td>Evidence</td><td>E-0001, E-0002</td></tr>
+</table>
+<p>The Server header reads 'Apache/2.4.49 (Unix)', which tells an attacker exactly which advisories to try.</p>
+<p>Observation:</p>
+<pre><code>Server: Apache/2.4.49 (Unix)</code></pre>
+<p><strong>Remediation.</strong> Hide the version (ServerTokens Prod for Apache, server_tokens off for nginx).</p>
+<h2 id="5-scope-and-method">5. Scope and method</h2>
+<p>In scope: 192.0.2.0/24, *.harbor.example.</p>
+<p>Excluded: 192.0.2.254/32.</p>
+<p>Authorised activities: analysis, discovery, http-checks, import, service-detection. Rate limit 20 connections per second, at most 32 at once.</p>
+<p>Every target was checked against the signed scope file before any packet was sent or any imported data was accepted, and every decision is recorded in the hash-chained audit log (Appendix C).</p>
+<table>
+<tr><th>Data source</th><th>Tool</th><th>Evidence</th><th>Hosts kept</th><th>Hosts dropped</th><th>Collected</th></tr>
+<tr><td>lab-nmap.xml</td><td>nmap</td><td>E-0001</td><td>5</td><td>1</td><td>2026-12-10T08:00:00+00:00</td></tr>
+<tr><td>lab-nessus.nessus</td><td>nessus</td><td>E-0002</td><td>2</td><td>1</td><td>2026-12-10T09:12:01+00:00</td></tr>
+<tr><td>lab-nuclei.jsonl</td><td>nuclei</td><td>E-0003</td><td>1</td><td>1</td><td>2026-12-10T10:04:09.001000+00:00</td></tr>
+</table>
+<h2 id="appendix-a-host-inventory">Appendix A. Host inventory</h2>
+<table>
+<tr><th>Host</th><th>Name</th><th>OS</th><th>Open services</th></tr>
+<tr><td>192.0.2.10</td><td>web01.harbor.example</td><td>Linux 5.15</td><td>22/ssh OpenSSH 8.9p1 Ubuntu 3ubuntu0.1, 80/http Apache httpd 2.4.49, 443/http Apache httpd 2.4.49</td></tr>
+<tr><td>192.0.2.11</td><td>files01.harbor.example</td><td>Linux 4.15</td><td>21/ftp vsftpd 2.3.4, 139/netbios-ssn Samba smbd 4.6.2, 445/microsoft-ds Samba smbd 4.6.2</td></tr>
+<tr><td>192.0.2.20</td><td>db01.harbor.example</td><td>Linux 5.15</td><td>22/ssh OpenSSH 9.8p1, 3306/mysql MySQL 5.7.44, 6379/redis Redis key-value store 7.0.15</td></tr>
+<tr><td>192.0.2.30</td><td>ws01.harbor.example</td><td>Microsoft Windows 10 22H2</td><td>135/msrpc Microsoft Windows RPC, 445/microsoft-ds, 3389/ms-wbt-server Microsoft Terminal Services</td></tr>
+<tr><td>192.0.2.40</td><td>legacy-ctl.harbor.example</td><td>Linux 2.6.32</td><td>23/telnet BusyBox telnetd</td></tr>
+</table>
+<h2 id="appendix-b-out-of-scope-data-discarded">Appendix B. Out-of-scope data discarded</h2>
+<table>
+<tr><th>Host</th><th>Source evidence</th><th>Reason</th></tr>
+<tr><td>203.0.113.50</td><td>E-0001</td><td>203.0.113.50 is not inside any included network</td></tr>
+<tr><td>198.51.100.7</td><td>E-0002</td><td>198.51.100.7 is not inside any included network</td></tr>
+<tr><td>203.0.113.50</td><td>E-0003</td><td>203.0.113.50 is not inside any included network</td></tr>
+</table>
+<h2 id="appendix-c-evidence-and-audit-integrity">Appendix C. Evidence and audit integrity</h2>
+<table>
+<tr><th>Evidence</th><th>File</th><th>SHA-256</th><th>Stored</th></tr>
+<tr><td>E-0001</td><td>lab-nmap.xml</td><td><code>23a0c4edc4e8ac24…</code></td><td>2026-12-19T23:04:41+00:00</td></tr>
+<tr><td>E-0002</td><td>lab-nessus.nessus</td><td><code>48b69f212c825b17…</code></td><td>2026-12-19T23:04:41+00:00</td></tr>
+<tr><td>E-0003</td><td>lab-nuclei.jsonl</td><td><code>64f0141ea2178a4a…</code></td><td>2026-12-19T23:04:41+00:00</td></tr>
+</table>
+<ul><li>Evidence re-hashed at report time: all match.</li><li>Audit log: verified, 19 records verified, head fe380066a44b0d74.</li><li>Scope signature: HMAC-SHA256 by Lab owner (synthetic engagement) at 2026-11-30T12:00:00+00:00.</li></ul>
+</body></html>

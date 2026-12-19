@@ -1,0 +1,46 @@
+name: tests
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.11", "3.12", "3.13"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+      - run: pip install pytest ruff
+      - run: ruff check pathwarden tests samples
+      - name: Sample data is reproducible
+        run: python samples/generate_sample.py && git diff --exit-code samples
+      - run: pytest -q
+      - name: Demo engagement
+        run: python -m pathwarden demo demo-out
+      - uses: actions/upload-artifact@v4
+        if: matrix.python-version == '3.12'
+        with:
+          name: demo-report
+          path: demo-out/reports/
+
+  lab:
+    # A live scan against a disposable container this workflow owns, nothing else.
+    runs-on: ubuntu-latest
+    services:
+      web:
+        image: nginx:alpine
+        ports: ["8080:80"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: scripts/lab-scan.sh 8080 lab-run
+      - uses: actions/upload-artifact@v4
+        with:
+          name: lab-report
+          path: lab-run/ws/reports/

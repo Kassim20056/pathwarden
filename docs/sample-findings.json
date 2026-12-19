@@ -1,0 +1,1042 @@
+{
+  "engagement": "PW-DEMO-2026-001",
+  "client": "Harbor Diagnostics Lab (fictional)",
+  "scope_sha256": "f40864f10948912801e132e4a5e2cba086223e6d788a605031f0644b44ba633e",
+  "generated": "2026-12-19T23:04:41+00:00",
+  "findings": [
+    {
+      "rule_id": "version-cve-2021-42013",
+      "issue_key": "cve-2021-42013",
+      "title": "Apache HTTP Server 2.4.49/2.4.50 path traversal leading to remote code execution (CVE-2021-42013)",
+      "host": "192.0.2.10",
+      "port": 80,
+      "cvss_vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H",
+      "cvss_score": 9.8,
+      "severity": "Critical",
+      "description": "The service on port 80 identifies itself as Apache httpd 2.4.49 (Unix), a version affected by CVE-2021-42013. Code execution needs mod_cgi (or mod_cgid) enabled; without it the impact is file disclosure.",
+      "remediation": "Upgrade Apache HTTP Server to 2.4.51 or later. Disable mod_cgi where it is not needed.",
+      "cwe": [
+        "CWE-22"
+      ],
+      "attack": [
+        "T1190"
+      ],
+      "cves": [
+        "CVE-2021-42013"
+      ],
+      "references": [
+        "https://nvd.nist.gov/vuln/detail/CVE-2021-42013",
+        "https://httpd.apache.org/security/vulnerabilities_24.html"
+      ],
+      "evidence": [
+        "E-0001",
+        "E-0003"
+      ],
+      "proof": "version string: Apache httpd 2.4.49 (Unix)",
+      "capability": "code-execution",
+      "path_factor": 0.6,
+      "confidence": "firm",
+      "sources": [
+        "nmap:E-0001",
+        "nuclei:E-0003"
+      ],
+      "id": "PW-001",
+      "location": "192.0.2.10:80"
+    },
+    {
+      "rule_id": "version-cve-2021-42013",
+      "issue_key": "cve-2021-42013",
+      "title": "Apache HTTP Server 2.4.49/2.4.50 path traversal leading to remote code execution (CVE-2021-42013)",
+      "host": "192.0.2.10",
+      "port": 443,
+      "cvss_vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H",
+      "cvss_score": 9.8,
+      "severity": "Critical",
+      "description": "The service on port 443 identifies itself as Apache httpd 2.4.49 (Unix), a version affected by CVE-2021-42013. Code execution needs mod_cgi (or mod_cgid) enabled; without it the impact is file disclosure.",
+      "remediation": "Upgrade Apache HTTP Server to 2.4.51 or later. Disable mod_cgi where it is not needed.",
+      "cwe": [
+        "CWE-22"
+      ],
+      "attack": [
+        "T1190"
+      ],
+      "cves": [
+        "CVE-2021-42013"
+      ],
+      "references": [
+        "https://nvd.nist.gov/vuln/detail/CVE-2021-42013",
+        "https://httpd.apache.org/security/vulnerabilities_24.html"
+      ],
+      "evidence": [
+        "E-0001",
+        "E-0002"
+      ],
+      "proof": "version string: Apache httpd 2.4.49 (Unix)",
+      "capability": "code-execution",
+      "path_factor": 0.6,
+      "confidence": "firm",
+      "sources": [
+        "nmap:E-0001",
+        "nessus:E-0002"
+      ],
+      "id": "PW-002",
+      "location": "192.0.2.10:443"
+    },
+    {
+      "rule_id": "version-cve-2011-2523",
+      "issue_key": "cve-2011-2523",
+      "title": "vsftpd 2.3.4 backdoored release (CVE-2011-2523)",
+      "host": "192.0.2.11",
+      "port": 21,
+      "cvss_vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H",
+      "cvss_score": 9.8,
+      "severity": "Critical",
+      "description": "The service on port 21 identifies itself as vsftpd 2.3.4, a version affected by CVE-2011-2523.",
+      "remediation": "Remove this build immediately, rebuild the host from a trusted image and install vsftpd from a verified source. Treat the host as possibly compromised.",
+      "cwe": [
+        "CWE-506"
+      ],
+      "attack": [
+        "T1190",
+        "T1195.002"
+      ],
+      "cves": [
+        "CVE-2011-2523"
+      ],
+      "references": [
+        "https://nvd.nist.gov/vuln/detail/CVE-2011-2523"
+      ],
+      "evidence": [
+        "E-0001"
+      ],
+      "proof": "version string: vsftpd 2.3.4",
+      "capability": "code-execution",
+      "path_factor": 1.0,
+      "confidence": "firm",
+      "sources": [
+        "nmap:E-0001"
+      ],
+      "id": "PW-003",
+      "location": "192.0.2.11:21"
+    },
+    {
+      "rule_id": "redis-no-auth",
+      "issue_key": "redis-no-auth",
+      "title": "Redis accepts commands without authentication",
+      "host": "192.0.2.20",
+      "port": 6379,
+      "cvss_vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H",
+      "cvss_score": 9.8,
+      "severity": "Critical",
+      "description": "The Redis server answered an INFO request without credentials. Anyone who can reach it can read and change every key, and Redis features such as CONFIG SET are a well-known route to code execution on the host.",
+      "remediation": "Enable authentication (requirepass or ACL users), bind Redis to localhost or the application network only, and rename or disable dangerous commands such as CONFIG.",
+      "cwe": [
+        "CWE-306"
+      ],
+      "attack": [
+        "T1190",
+        "T1005"
+      ],
+      "cves": [],
+      "references": [],
+      "evidence": [
+        "E-0001"
+      ],
+      "proof": "\n  Version: 7.0.15\n  Operating System: Linux 5.15.0-91-generic x86_64\n  Architecture: 64 bits\n  Process ID: 811\n  Used CPU (sys): 2.31\n  Connected clients: 3\n  Role: master",
+      "capability": "data-access",
+      "path_factor": 1.0,
+      "confidence": "firm",
+      "sources": [
+        "nmap:E-0001"
+      ],
+      "id": "PW-004",
+      "location": "192.0.2.20:6379"
+    },
+    {
+      "rule_id": "version-cve-2024-6387",
+      "issue_key": "cve-2024-6387",
+      "title": "OpenSSH signal handler race condition (regreSSHion) (CVE-2024-6387)",
+      "host": "192.0.2.10",
+      "port": 22,
+      "cvss_vector": "CVSS:3.1/AV:N/AC:H/PR:N/UI:N/S:U/C:H/I:H/A:H",
+      "cvss_score": 8.1,
+      "severity": "High",
+      "description": "The service on port 22 identifies itself as OpenSSH 8.9p1 Ubuntu 3ubuntu0.1 Ubuntu Linux; protocol 2.0, a version affected by CVE-2024-6387. Exploitation depends on winning a timing race and is slow and unreliable in practice. The build string names a distribution package, and distributions often backport fixes without changing the upstream version, so confirm the installed package version with an authenticated check before treating this as confirmed.",
+      "remediation": "Upgrade OpenSSH to 9.8p1 or later (or the distribution's patched package). Until then, LoginGraceTime 0 in sshd_config removes the race at the cost of easier connection exhaustion.",
+      "cwe": [
+        "CWE-364"
+      ],
+      "attack": [
+        "T1190",
+        "T1210"
+      ],
+      "cves": [
+        "CVE-2024-6387"
+      ],
+      "references": [
+        "https://nvd.nist.gov/vuln/detail/CVE-2024-6387",
+        "https://www.openssh.com/txt/release-9.8"
+      ],
+      "evidence": [
+        "E-0001"
+      ],
+      "proof": "version string: OpenSSH 8.9p1 Ubuntu 3ubuntu0.1 Ubuntu Linux; protocol 2.0",
+      "capability": "code-execution",
+      "path_factor": 0.5,
+      "confidence": "tentative",
+      "sources": [
+        "nmap:E-0001"
+      ],
+      "id": "PW-005",
+      "location": "192.0.2.10:22"
+    },
+    {
+      "rule_id": "version-cve-2021-41773",
+      "issue_key": "cve-2021-41773",
+      "title": "Apache HTTP Server 2.4.49 path traversal and file disclosure (CVE-2021-41773)",
+      "host": "192.0.2.10",
+      "port": 80,
+      "cvss_vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:N/A:N",
+      "cvss_score": 7.5,
+      "severity": "High",
+      "description": "The service on port 80 identifies itself as Apache httpd 2.4.49 (Unix), a version affected by CVE-2021-41773.",
+      "remediation": "Upgrade Apache HTTP Server to 2.4.51 or later and keep `Require all denied` on the filesystem root.",
+      "cwe": [
+        "CWE-22"
+      ],
+      "attack": [
+        "T1190",
+        "T1083"
+      ],
+      "cves": [
+        "CVE-2021-41773"
+      ],
+      "references": [
+        "https://nvd.nist.gov/vuln/detail/CVE-2021-41773",
+        "https://httpd.apache.org/security/vulnerabilities_24.html"
+      ],
+      "evidence": [
+        "E-0001",
+        "E-0003"
+      ],
+      "proof": "version string: Apache httpd 2.4.49 (Unix)\nmatched at http://192.0.2.10/icons/.%2e/%2e%2e/%2e%2e/%2e%2e/etc/hosts\nextracted: 127.0.0.1 localhost",
+      "capability": "file-read",
+      "path_factor": 1.0,
+      "confidence": "confirmed",
+      "sources": [
+        "nmap:E-0001",
+        "nuclei:E-0003"
+      ],
+      "id": "PW-006",
+      "location": "192.0.2.10:80"
+    },
+    {
+      "rule_id": "version-cve-2021-41773",
+      "issue_key": "cve-2021-41773",
+      "title": "Apache HTTP Server 2.4.49 path traversal and file disclosure (CVE-2021-41773)",
+      "host": "192.0.2.10",
+      "port": 443,
+      "cvss_vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:N/A:N",
+      "cvss_score": 7.5,
+      "severity": "High",
+      "description": "The service on port 443 identifies itself as Apache httpd 2.4.49 (Unix), a version affected by CVE-2021-41773.",
+      "remediation": "Upgrade Apache HTTP Server to 2.4.51 or later and keep `Require all denied` on the filesystem root.",
+      "cwe": [
+        "CWE-22"
+      ],
+      "attack": [
+        "T1190",
+        "T1083"
+      ],
+      "cves": [
+        "CVE-2021-41773"
+      ],
+      "references": [
+        "https://nvd.nist.gov/vuln/detail/CVE-2021-41773",
+        "https://httpd.apache.org/security/vulnerabilities_24.html"
+      ],
+      "evidence": [
+        "E-0001",
+        "E-0002"
+      ],
+      "proof": "version string: Apache httpd 2.4.49 (Unix)",
+      "capability": "file-read",
+      "path_factor": 1.0,
+      "confidence": "firm",
+      "sources": [
+        "nmap:E-0001",
+        "nessus:E-0002"
+      ],
+      "id": "PW-007",
+      "location": "192.0.2.10:443"
+    },
+    {
+      "rule_id": "cleartext-telnet",
+      "issue_key": "cleartext-telnet",
+      "title": "Telnet exposes credentials in cleartext",
+      "host": "192.0.2.40",
+      "port": 23,
+      "cvss_vector": "CVSS:3.1/AV:A/AC:H/PR:N/UI:N/S:U/C:H/I:H/A:N",
+      "cvss_score": 6.8,
+      "severity": "Medium",
+      "description": "Telnet sends usernames, passwords and the whole session unencrypted. Anyone on the network path can capture administrator credentials.",
+      "remediation": "Disable Telnet and use SSH with key-based authentication.",
+      "cwe": [
+        "CWE-319"
+      ],
+      "attack": [
+        "T1040",
+        "T1021"
+      ],
+      "cves": [],
+      "references": [],
+      "evidence": [
+        "E-0001"
+      ],
+      "proof": "open service: 23/tcp telnet (BusyBox telnetd)",
+      "capability": "none",
+      "path_factor": 1.0,
+      "confidence": "firm",
+      "sources": [
+        "nmap:E-0001"
+      ],
+      "id": "PW-008",
+      "location": "192.0.2.40:23"
+    },
+    {
+      "rule_id": "tls-untrusted-certificate",
+      "issue_key": "tls-untrusted-certificate",
+      "title": "TLS certificate is not trusted",
+      "host": "192.0.2.10",
+      "port": 443,
+      "cvss_vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:L/I:L/A:N",
+      "cvss_score": 6.5,
+      "severity": "Medium",
+      "description": "The certificate presented on port 443 does not validate (self-signed certificate (subject equals issuer)). Users learn to click through warnings, which makes interception attacks practical.",
+      "remediation": "Issue a certificate from a trusted (public or internal enterprise) CA and deploy that CA to clients.",
+      "cwe": [
+        "CWE-295"
+      ],
+      "attack": [
+        "T1557"
+      ],
+      "cves": [],
+      "references": [],
+      "evidence": [
+        "E-0001",
+        "E-0002"
+      ],
+      "proof": "self-signed certificate (subject equals issuer)\nThe certificate chain ends in an unrecognized self-signed certificate.",
+      "capability": "none",
+      "path_factor": 1.0,
+      "confidence": "firm",
+      "sources": [
+        "nmap:E-0001",
+        "nessus:E-0002"
+      ],
+      "id": "PW-009",
+      "location": "192.0.2.10:443"
+    },
+    {
+      "rule_id": "ftp-anonymous",
+      "issue_key": "ftp-anonymous",
+      "title": "Anonymous FTP access with a writable directory",
+      "host": "192.0.2.11",
+      "port": 21,
+      "cvss_vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:L/I:L/A:N",
+      "cvss_score": 6.5,
+      "severity": "Medium",
+      "description": "The FTP server accepts the anonymous account. Anyone who can reach it can list and download files and upload new ones.",
+      "remediation": "Disable anonymous login (anonymous_enable=NO for vsftpd) unless a public download area is required, and never allow anonymous writes.",
+      "cwe": [
+        "CWE-284"
+      ],
+      "attack": [
+        "T1083",
+        "T1078"
+      ],
+      "cves": [],
+      "references": [],
+      "evidence": [
+        "E-0001"
+      ],
+      "proof": "Anonymous FTP login allowed (FTP code 230)\ndrwxrwxrwx    2 0        0            4096 Dec 01 09:00 incoming [NSE: writeable]\n-rw-r--r--    1 0        0           18233 Nov 30 17:44 results-export-template.csv",
+      "capability": "file-read",
+      "path_factor": 1.0,
+      "confidence": "firm",
+      "sources": [
+        "nmap:E-0001"
+      ],
+      "id": "PW-010",
+      "location": "192.0.2.11:21"
+    },
+    {
+      "rule_id": "smbv1-enabled",
+      "issue_key": "smbv1-enabled",
+      "title": "SMBv1 protocol enabled",
+      "host": "192.0.2.11",
+      "port": 445,
+      "cvss_vector": "CVSS:3.1/AV:N/AC:H/PR:N/UI:N/S:U/C:L/I:L/A:L",
+      "cvss_score": 5.6,
+      "severity": "Medium",
+      "description": "The host still negotiates SMBv1, the protocol version abused by EternalBlue-era worms. It offers no protection that later versions lack and Microsoft has deprecated it.",
+      "remediation": "Disable SMBv1 (Set-SmbServerConfiguration -EnableSMB1Protocol $false) after checking no legacy client needs it.",
+      "cwe": [
+        "CWE-693"
+      ],
+      "attack": [
+        "T1210"
+      ],
+      "cves": [],
+      "references": [],
+      "evidence": [
+        "E-0001"
+      ],
+      "proof": "\n  dialects: \n    NT LM 0.12 (SMBv1) [dangerous, but default]\n    2:0:2\n    2:1:0\n    3:0:0\n    3:1:1",
+      "capability": "none",
+      "path_factor": 1.0,
+      "confidence": "firm",
+      "sources": [
+        "nmap:E-0001"
+      ],
+      "id": "PW-011",
+      "location": "192.0.2.11:445"
+    },
+    {
+      "rule_id": "cleartext-ftp",
+      "issue_key": "cleartext-ftp",
+      "title": "FTP transfers credentials and files in cleartext",
+      "host": "192.0.2.11",
+      "port": 21,
+      "cvss_vector": "CVSS:3.1/AV:A/AC:H/PR:N/UI:N/S:U/C:H/I:N/A:N",
+      "cvss_score": 5.3,
+      "severity": "Medium",
+      "description": "FTP authenticates and transfers data without encryption, so credentials and files can be read on the network path.",
+      "remediation": "Replace FTP with SFTP, or require explicit FTPS (AUTH TLS) for every session.",
+      "cwe": [
+        "CWE-319"
+      ],
+      "attack": [
+        "T1040"
+      ],
+      "cves": [],
+      "references": [],
+      "evidence": [
+        "E-0001"
+      ],
+      "proof": "open service: 21/tcp ftp (vsftpd 2.3.4)",
+      "capability": "none",
+      "path_factor": 1.0,
+      "confidence": "firm",
+      "sources": [
+        "nmap:E-0001"
+      ],
+      "id": "PW-012",
+      "location": "192.0.2.11:21"
+    },
+    {
+      "rule_id": "smb-signing-not-required",
+      "issue_key": "smb-signing-not-required",
+      "title": "SMB message signing not required",
+      "host": "192.0.2.11",
+      "port": 445,
+      "cvss_vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:L/A:N",
+      "cvss_score": 5.3,
+      "severity": "Medium",
+      "description": "The SMB server does not require signing, so an attacker who can capture an authentication attempt (for example through name-resolution poisoning) can relay it to this host and act as that user.",
+      "remediation": "Require SMB signing on servers and clients (Group Policy: 'Microsoft network server: Digitally sign communications (always)').",
+      "cwe": [
+        "CWE-347"
+      ],
+      "attack": [
+        "T1557.001"
+      ],
+      "cves": [],
+      "references": [],
+      "evidence": [
+        "E-0001"
+      ],
+      "proof": "3:1:1: \n    Message signing enabled but not required",
+      "capability": "code-execution",
+      "path_factor": 0.25,
+      "confidence": "firm",
+      "sources": [
+        "nmap:E-0001"
+      ],
+      "id": "PW-013",
+      "location": "192.0.2.11:445"
+    },
+    {
+      "rule_id": "smb-signing-not-required",
+      "issue_key": "smb-signing-not-required",
+      "title": "SMB message signing not required",
+      "host": "192.0.2.30",
+      "port": 445,
+      "cvss_vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:L/A:N",
+      "cvss_score": 5.3,
+      "severity": "Medium",
+      "description": "The SMB server does not require signing, so an attacker who can capture an authentication attempt (for example through name-resolution poisoning) can relay it to this host and act as that user.",
+      "remediation": "Require SMB signing on servers and clients (Group Policy: 'Microsoft network server: Digitally sign communications (always)').",
+      "cwe": [
+        "CWE-347"
+      ],
+      "attack": [
+        "T1557.001"
+      ],
+      "cves": [],
+      "references": [],
+      "evidence": [
+        "E-0001",
+        "E-0002"
+      ],
+      "proof": "3:1:1: \n    Message signing enabled but not required",
+      "capability": "code-execution",
+      "path_factor": 0.25,
+      "confidence": "firm",
+      "sources": [
+        "nmap:E-0001",
+        "nessus:E-0002"
+      ],
+      "id": "PW-014",
+      "location": "192.0.2.30:445"
+    },
+    {
+      "rule_id": "tls-legacy-protocol",
+      "issue_key": "tls-legacy-protocol",
+      "title": "Deprecated TLS/SSL protocol versions accepted",
+      "host": "192.0.2.10",
+      "port": 443,
+      "cvss_vector": "CVSS:3.1/AV:N/AC:H/PR:N/UI:N/S:U/C:L/I:L/A:N",
+      "cvss_score": 4.8,
+      "severity": "Medium",
+      "description": "The service accepts TLSv1.0, which RFC 8996 deprecated.",
+      "remediation": "Allow only TLS 1.2 and TLS 1.3.",
+      "cwe": [
+        "CWE-327"
+      ],
+      "attack": [
+        "T1557"
+      ],
+      "cves": [],
+      "references": [],
+      "evidence": [
+        "E-0001",
+        "E-0002"
+      ],
+      "proof": "accepted: TLSv1.0",
+      "capability": "none",
+      "path_factor": 1.0,
+      "confidence": "firm",
+      "sources": [
+        "nmap:E-0001",
+        "nessus:E-0002"
+      ],
+      "id": "PW-015",
+      "location": "192.0.2.10:443"
+    },
+    {
+      "rule_id": "rdp-exposed",
+      "issue_key": "remote-admin-exposed",
+      "title": "RDP remote administration exposed",
+      "host": "192.0.2.30",
+      "port": 3389,
+      "cvss_vector": "CVSS:3.1/AV:N/AC:H/PR:N/UI:N/S:U/C:L/I:N/A:N",
+      "cvss_score": 3.7,
+      "severity": "Low",
+      "description": "RDP is reachable from the tester's network, which invites password spraying and exposes the host to any future pre-authentication vulnerability.",
+      "remediation": "Put RDP behind a VPN or a jump host with multi-factor authentication, and enable Network Level Authentication for RDP.",
+      "cwe": [
+        "CWE-284"
+      ],
+      "attack": [
+        "T1021.001",
+        "T1110.003"
+      ],
+      "cves": [],
+      "references": [],
+      "evidence": [
+        "E-0001"
+      ],
+      "proof": "open service: 3389/tcp ms-wbt-server (Microsoft Terminal Services)",
+      "capability": "none",
+      "path_factor": 1.0,
+      "confidence": "firm",
+      "sources": [
+        "nmap:E-0001"
+      ],
+      "id": "PW-016",
+      "location": "192.0.2.30:3389"
+    },
+    {
+      "rule_id": "http-missing-security-headers",
+      "issue_key": "http-missing-security-headers",
+      "title": "HTTP security headers missing",
+      "host": "192.0.2.10",
+      "port": 80,
+      "cvss_vector": "CVSS:3.1/AV:N/AC:H/PR:N/UI:R/S:U/C:L/I:N/A:N",
+      "cvss_score": 3.1,
+      "severity": "Low",
+      "description": "The web server does not send Content-Security-Policy, X-Content-Type-Options, X-Frame-Options. These headers are cheap defence in depth against cross-site scripting, clickjacking, MIME sniffing and protocol downgrade.",
+      "remediation": "Add the missing headers at the web server or reverse proxy, starting with a report-only CSP.",
+      "cwe": [
+        "CWE-693"
+      ],
+      "attack": [
+        "T1189"
+      ],
+      "cves": [],
+      "references": [],
+      "evidence": [
+        "E-0001",
+        "E-0003"
+      ],
+      "proof": "missing: Content-Security-Policy, X-Content-Type-Options, X-Frame-Options",
+      "capability": "none",
+      "path_factor": 1.0,
+      "confidence": "firm",
+      "sources": [
+        "nmap:E-0001",
+        "nuclei:E-0003"
+      ],
+      "id": "PW-017",
+      "location": "192.0.2.10:80"
+    },
+    {
+      "rule_id": "http-missing-security-headers",
+      "issue_key": "http-missing-security-headers",
+      "title": "HTTP security headers missing",
+      "host": "192.0.2.10",
+      "port": 443,
+      "cvss_vector": "CVSS:3.1/AV:N/AC:H/PR:N/UI:R/S:U/C:L/I:N/A:N",
+      "cvss_score": 3.1,
+      "severity": "Low",
+      "description": "The web server does not send Content-Security-Policy, X-Content-Type-Options, X-Frame-Options, Strict-Transport-Security. These headers are cheap defence in depth against cross-site scripting, clickjacking, MIME sniffing and protocol downgrade.",
+      "remediation": "Add the missing headers at the web server or reverse proxy, starting with a report-only CSP.",
+      "cwe": [
+        "CWE-693"
+      ],
+      "attack": [
+        "T1189"
+      ],
+      "cves": [],
+      "references": [],
+      "evidence": [
+        "E-0001",
+        "E-0002"
+      ],
+      "proof": "missing: Content-Security-Policy, X-Content-Type-Options, X-Frame-Options, Strict-Transport-Security",
+      "capability": "none",
+      "path_factor": 1.0,
+      "confidence": "firm",
+      "sources": [
+        "nmap:E-0001",
+        "nessus:E-0002"
+      ],
+      "id": "PW-018",
+      "location": "192.0.2.10:443"
+    },
+    {
+      "rule_id": "datastore-exposed",
+      "issue_key": "datastore-exposed",
+      "title": "Database service reachable from the tester's network (mysql)",
+      "host": "192.0.2.20",
+      "port": 3306,
+      "cvss_vector": "CVSS:3.1/AV:N/AC:H/PR:L/UI:N/S:U/C:L/I:N/A:N",
+      "cvss_score": 3.1,
+      "severity": "Low",
+      "description": "A database listener is reachable from the tester's position. Databases should only accept connections from the application tier that needs them.",
+      "remediation": "Restrict the listener with host firewall rules or network segmentation to the application servers only.",
+      "cwe": [
+        "CWE-284"
+      ],
+      "attack": [
+        "T1046"
+      ],
+      "cves": [],
+      "references": [],
+      "evidence": [
+        "E-0001"
+      ],
+      "proof": "open service: 3306/tcp mysql (MySQL 5.7.44)",
+      "capability": "none",
+      "path_factor": 1.0,
+      "confidence": "firm",
+      "sources": [
+        "nmap:E-0001"
+      ],
+      "id": "PW-019",
+      "location": "192.0.2.20:3306"
+    },
+    {
+      "rule_id": "datastore-exposed",
+      "issue_key": "datastore-exposed",
+      "title": "Database service reachable from the tester's network (redis)",
+      "host": "192.0.2.20",
+      "port": 6379,
+      "cvss_vector": "CVSS:3.1/AV:N/AC:H/PR:L/UI:N/S:U/C:L/I:N/A:N",
+      "cvss_score": 3.1,
+      "severity": "Low",
+      "description": "A database listener is reachable from the tester's position. Databases should only accept connections from the application tier that needs them.",
+      "remediation": "Restrict the listener with host firewall rules or network segmentation to the application servers only.",
+      "cwe": [
+        "CWE-284"
+      ],
+      "attack": [
+        "T1046"
+      ],
+      "cves": [],
+      "references": [],
+      "evidence": [
+        "E-0001"
+      ],
+      "proof": "open service: 6379/tcp redis (Redis key-value store 7.0.15)",
+      "capability": "none",
+      "path_factor": 1.0,
+      "confidence": "firm",
+      "sources": [
+        "nmap:E-0001"
+      ],
+      "id": "PW-020",
+      "location": "192.0.2.20:6379"
+    },
+    {
+      "rule_id": "http-version-disclosure",
+      "issue_key": "http-version-disclosure",
+      "title": "Web server discloses its software version",
+      "host": "192.0.2.10",
+      "port": 80,
+      "cvss_vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:N/A:N",
+      "cvss_score": 0.0,
+      "severity": "Info",
+      "description": "The Server header reads 'Apache/2.4.49 (Unix)', which tells an attacker exactly which advisories to try.",
+      "remediation": "Hide the version (ServerTokens Prod for Apache, server_tokens off for nginx).",
+      "cwe": [
+        "CWE-200"
+      ],
+      "attack": [
+        "T1592.002"
+      ],
+      "cves": [],
+      "references": [],
+      "evidence": [
+        "E-0001",
+        "E-0003"
+      ],
+      "proof": "Server: Apache/2.4.49 (Unix)",
+      "capability": "none",
+      "path_factor": 1.0,
+      "confidence": "firm",
+      "sources": [
+        "nmap:E-0001",
+        "nuclei:E-0003"
+      ],
+      "id": "PW-021",
+      "location": "192.0.2.10:80"
+    },
+    {
+      "rule_id": "http-version-disclosure",
+      "issue_key": "http-version-disclosure",
+      "title": "Web server discloses its software version",
+      "host": "192.0.2.10",
+      "port": 443,
+      "cvss_vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:N/A:N",
+      "cvss_score": 0.0,
+      "severity": "Info",
+      "description": "The Server header reads 'Apache/2.4.49 (Unix)', which tells an attacker exactly which advisories to try.",
+      "remediation": "Hide the version (ServerTokens Prod for Apache, server_tokens off for nginx).",
+      "cwe": [
+        "CWE-200"
+      ],
+      "attack": [
+        "T1592.002"
+      ],
+      "cves": [],
+      "references": [],
+      "evidence": [
+        "E-0001",
+        "E-0002"
+      ],
+      "proof": "Server: Apache/2.4.49 (Unix)",
+      "capability": "none",
+      "path_factor": 1.0,
+      "confidence": "firm",
+      "sources": [
+        "nmap:E-0001",
+        "nessus:E-0002"
+      ],
+      "id": "PW-022",
+      "location": "192.0.2.10:443"
+    }
+  ],
+  "attack_paths": {
+    "data:192.0.2.20": {
+      "label": "Patient results database",
+      "best_probability": 0.81,
+      "paths": [
+        {
+          "probability": 0.81,
+          "nodes": [
+            "attacker",
+            "svc:192.0.2.11:21",
+            "foothold:192.0.2.11",
+            "svc:192.0.2.20:6379",
+            "data:192.0.2.20"
+          ],
+          "findings": [
+            "PW-003",
+            "PW-004"
+          ],
+          "steps": [
+            "reach files01.harbor.example:21 ftp",
+            "exploit PW-003 (vsftpd 2.3.4 backdoored release (CVE-2011-2523)) to gain code execution on files01.harbor.example (p=0.90)",
+            "pivot to db01.harbor.example:6379 redis",
+            "exploit PW-004 (Redis accepts commands without authentication) to gain data on db01.harbor.example (Patient results database) (p=0.90)"
+          ]
+        },
+        {
+          "probability": 0.486,
+          "nodes": [
+            "attacker",
+            "svc:192.0.2.10:443",
+            "foothold:192.0.2.10",
+            "svc:192.0.2.20:6379",
+            "data:192.0.2.20"
+          ],
+          "findings": [
+            "PW-002",
+            "PW-004"
+          ],
+          "steps": [
+            "reach web01.harbor.example:443 http",
+            "exploit PW-002 (Apache HTTP Server 2.4.49/2.4.50 path traversal leading to remote code execution (CVE-2021-42013)) to gain code execution on web01.harbor.example (p=0.54)",
+            "pivot to db01.harbor.example:6379 redis",
+            "exploit PW-004 (Redis accepts commands without authentication) to gain data on db01.harbor.example (Patient results database) (p=0.90)"
+          ]
+        },
+        {
+          "probability": 0.486,
+          "nodes": [
+            "attacker",
+            "svc:192.0.2.10:80",
+            "foothold:192.0.2.10",
+            "svc:192.0.2.20:6379",
+            "data:192.0.2.20"
+          ],
+          "findings": [
+            "PW-001",
+            "PW-004"
+          ],
+          "steps": [
+            "reach web01.harbor.example:80 http",
+            "exploit PW-001 (Apache HTTP Server 2.4.49/2.4.50 path traversal leading to remote code execution (CVE-2021-42013)) to gain code execution on web01.harbor.example (p=0.54)",
+            "pivot to db01.harbor.example:6379 redis",
+            "exploit PW-004 (Redis accepts commands without authentication) to gain data on db01.harbor.example (Patient results database) (p=0.90)"
+          ]
+        },
+        {
+          "probability": 0.2025,
+          "nodes": [
+            "attacker",
+            "svc:192.0.2.11:445",
+            "foothold:192.0.2.11",
+            "svc:192.0.2.20:6379",
+            "data:192.0.2.20"
+          ],
+          "findings": [
+            "PW-013",
+            "PW-004"
+          ],
+          "steps": [
+            "reach files01.harbor.example:445 microsoft-ds",
+            "exploit PW-013 (SMB message signing not required) to gain code execution on files01.harbor.example (p=0.23)",
+            "pivot to db01.harbor.example:6379 redis",
+            "exploit PW-004 (Redis accepts commands without authentication) to gain data on db01.harbor.example (Patient results database) (p=0.90)"
+          ]
+        },
+        {
+          "probability": 0.1543,
+          "nodes": [
+            "attacker",
+            "svc:192.0.2.10:22",
+            "foothold:192.0.2.10",
+            "svc:192.0.2.20:6379",
+            "data:192.0.2.20"
+          ],
+          "findings": [
+            "PW-005",
+            "PW-004"
+          ],
+          "steps": [
+            "reach web01.harbor.example:22 ssh",
+            "exploit PW-005 (OpenSSH signal handler race condition (regreSSHion) (CVE-2024-6387)) to gain code execution on web01.harbor.example (p=0.17)",
+            "pivot to db01.harbor.example:6379 redis",
+            "exploit PW-004 (Redis accepts commands without authentication) to gain data on db01.harbor.example (Patient results database) (p=0.90)"
+          ]
+        }
+      ]
+    },
+    "data:192.0.2.30": {
+      "label": "Lab manager workstation",
+      "best_probability": 0.2025,
+      "paths": [
+        {
+          "probability": 0.2025,
+          "nodes": [
+            "attacker",
+            "svc:192.0.2.11:21",
+            "foothold:192.0.2.11",
+            "svc:192.0.2.30:445",
+            "foothold:192.0.2.30",
+            "data:192.0.2.30"
+          ],
+          "findings": [
+            "PW-003",
+            "PW-014"
+          ],
+          "steps": [
+            "reach files01.harbor.example:21 ftp",
+            "exploit PW-003 (vsftpd 2.3.4 backdoored release (CVE-2011-2523)) to gain code execution on files01.harbor.example (p=0.90)",
+            "pivot to ws01.harbor.example:445 microsoft-ds",
+            "exploit PW-014 (SMB message signing not required) to gain code execution on ws01.harbor.example (p=0.23)",
+            "read data on ws01.harbor.example (Lab manager workstation)"
+          ]
+        },
+        {
+          "probability": 0.1215,
+          "nodes": [
+            "attacker",
+            "svc:192.0.2.10:443",
+            "foothold:192.0.2.10",
+            "svc:192.0.2.30:445",
+            "foothold:192.0.2.30",
+            "data:192.0.2.30"
+          ],
+          "findings": [
+            "PW-002",
+            "PW-014"
+          ],
+          "steps": [
+            "reach web01.harbor.example:443 http",
+            "exploit PW-002 (Apache HTTP Server 2.4.49/2.4.50 path traversal leading to remote code execution (CVE-2021-42013)) to gain code execution on web01.harbor.example (p=0.54)",
+            "pivot to ws01.harbor.example:445 microsoft-ds",
+            "exploit PW-014 (SMB message signing not required) to gain code execution on ws01.harbor.example (p=0.23)",
+            "read data on ws01.harbor.example (Lab manager workstation)"
+          ]
+        },
+        {
+          "probability": 0.1215,
+          "nodes": [
+            "attacker",
+            "svc:192.0.2.10:80",
+            "foothold:192.0.2.10",
+            "svc:192.0.2.30:445",
+            "foothold:192.0.2.30",
+            "data:192.0.2.30"
+          ],
+          "findings": [
+            "PW-001",
+            "PW-014"
+          ],
+          "steps": [
+            "reach web01.harbor.example:80 http",
+            "exploit PW-001 (Apache HTTP Server 2.4.49/2.4.50 path traversal leading to remote code execution (CVE-2021-42013)) to gain code execution on web01.harbor.example (p=0.54)",
+            "pivot to ws01.harbor.example:445 microsoft-ds",
+            "exploit PW-014 (SMB message signing not required) to gain code execution on ws01.harbor.example (p=0.23)",
+            "read data on ws01.harbor.example (Lab manager workstation)"
+          ]
+        },
+        {
+          "probability": 0.0506,
+          "nodes": [
+            "attacker",
+            "svc:192.0.2.11:445",
+            "foothold:192.0.2.11",
+            "svc:192.0.2.30:445",
+            "foothold:192.0.2.30",
+            "data:192.0.2.30"
+          ],
+          "findings": [
+            "PW-013",
+            "PW-014"
+          ],
+          "steps": [
+            "reach files01.harbor.example:445 microsoft-ds",
+            "exploit PW-013 (SMB message signing not required) to gain code execution on files01.harbor.example (p=0.23)",
+            "pivot to ws01.harbor.example:445 microsoft-ds",
+            "exploit PW-014 (SMB message signing not required) to gain code execution on ws01.harbor.example (p=0.23)",
+            "read data on ws01.harbor.example (Lab manager workstation)"
+          ]
+        },
+        {
+          "probability": 0.0386,
+          "nodes": [
+            "attacker",
+            "svc:192.0.2.10:22",
+            "foothold:192.0.2.10",
+            "svc:192.0.2.30:445",
+            "foothold:192.0.2.30",
+            "data:192.0.2.30"
+          ],
+          "findings": [
+            "PW-005",
+            "PW-014"
+          ],
+          "steps": [
+            "reach web01.harbor.example:22 ssh",
+            "exploit PW-005 (OpenSSH signal handler race condition (regreSSHion) (CVE-2024-6387)) to gain code execution on web01.harbor.example (p=0.17)",
+            "pivot to ws01.harbor.example:445 microsoft-ds",
+            "exploit PW-014 (SMB message signing not required) to gain code execution on ws01.harbor.example (p=0.23)",
+            "read data on ws01.harbor.example (Lab manager workstation)"
+          ]
+        }
+      ]
+    }
+  },
+  "chokepoints": [
+    {
+      "finding": "PW-004",
+      "risk_reduction": 0.81,
+      "targets_cut_off": [
+        "data:192.0.2.20"
+      ],
+      "targets_reduced": [
+        "data:192.0.2.20"
+      ]
+    },
+    {
+      "finding": "PW-014",
+      "risk_reduction": 0.2025,
+      "targets_cut_off": [
+        "data:192.0.2.30"
+      ],
+      "targets_reduced": [
+        "data:192.0.2.30"
+      ]
+    },
+    {
+      "finding": "PW-003",
+      "risk_reduction": 0.405,
+      "targets_cut_off": [],
+      "targets_reduced": [
+        "data:192.0.2.20",
+        "data:192.0.2.30"
+      ]
+    }
+  ],
+  "fix_plan": [
+    {
+      "finding": "PW-004",
+      "remaining_exposure": {
+        "data:192.0.2.20": 0.0,
+        "data:192.0.2.30": 0.2025
+      }
+    },
+    {
+      "finding": "PW-014",
+      "remaining_exposure": {
+        "data:192.0.2.20": 0.0,
+        "data:192.0.2.30": 0.0
+      }
+    }
+  ]
+}

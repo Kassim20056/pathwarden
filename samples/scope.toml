@@ -1,0 +1,42 @@
+# Rules of engagement for the bundled demo. Fictional client, documentation IP ranges.
+[engagement]
+id = "PW-DEMO-2026-001"
+client = "Harbor Diagnostics Lab (fictional)"
+tester = "Kassim Galeb Mahamound"
+authorised_by = "Lab owner (synthetic engagement)"
+start = "2026-12-01T00:00:00Z"
+end = "2027-03-31T23:59:59Z"
+
+[targets]
+include = ["192.0.2.0/24", "*.harbor.example"]
+exclude = ["192.0.2.254"]           # the lab router belongs to the ISP
+ports = "1-1024,3306,3389,5432,6379,8080,8443"
+
+[rules]
+allowed_activities = ["discovery", "service-detection", "http-checks"]
+max_rate = 20
+max_concurrency = 32
+
+[[crown_jewels]]
+host = "192.0.2.20"
+label = "Patient results database"
+
+[[crown_jewels]]
+host = "192.0.2.30"
+label = "Lab manager workstation"
+
+[[segments]]
+name = "dmz"
+networks = ["192.0.2.0/28"]
+exposed = true
+can_reach = ["internal"]
+
+[[segments]]
+name = "internal"
+networks = ["192.0.2.16/28"]
+can_reach = ["internal", "legacy"]
+
+[[segments]]
+name = "legacy"
+networks = ["192.0.2.32/28"]
+can_reach = ["internal"]
